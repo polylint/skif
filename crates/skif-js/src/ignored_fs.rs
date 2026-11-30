@@ -36,6 +36,23 @@ impl<'a> IgnoredFilesHidden<'a> {
         }
     }
 
+    /// Whether an ignore file hides `dir`, a directory below the root, or one of its ancestors below the root.
+    fn directory_hidden(&self, dir: &Path) -> bool {
+        let Some(parent) = dir.parent().filter(|parent| parent.starts_with(self.root)) else {
+            return false;
+        };
+        if !dir.starts_with(self.root) || dir == self.root {
+            return false;
+        }
+        if self.directory_hidden(parent) {
+            return true;
+        }
+        let Ok(parent_entries) = self.inner.read_dir_shared(parent) else {
+            return false;
+        };
+        is_ignored(&self.matchers_in(parent, &parent_entries), dir, true)
+    }
+
     /// The matchers that apply in `dir` (below the root), whose listing is `entries`.
     fn matchers_in(&self, dir: &Path, entries: &[DirEntry]) -> Matchers {
         let cached = self
@@ -80,6 +97,9 @@ impl FileSystem for IgnoredFilesHidden<'_> {
         if !path.starts_with(self.root) || !entries.iter().any(|entry| entry.is_file) {
             return Ok(entries);
         }
+        if self.directory_hidden(path) {
+            return Ok(entries.iter().filter(|entry| entry.is_dir).cloned().collect());
+        }
         let matchers = self.matchers_in(path, &entries);
         if matchers.is_empty() {
             return Ok(entries);
@@ -117,5 +137,39 @@ impl FileSystem for IgnoredFilesHidden<'_> {
 
     fn modified(&self, path: &Path) -> Option<SystemTime> {
         self.inner.modified(path)
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    #![allow(clippy::unwrap_used)]
+
+    use skif_core::MemoryFs;
+
+    use super::*;
+
+    fn listed(fs: &dyn FileSystem, dir: &str) -> Vec<String> {
+        let mut names: Vec<String> = fs
+            .read_dir(Path::new(dir))
+            .unwrap()
+            .iter()
+            .filter(|entry| entry.is_file)
+            .map(|entry| entry.path.file_name().unwrap().to_string_lossy().into_owned())
+            .collect();
+        names.sort();
+        names
+    }
+
+    #[test]
+    fn files_below_an_ignored_directory_are_hidden_at_any_depth() {
+        let memory = MemoryFs::new()
+            .with_file("/ws/.gitignore", "generated/\n")
+            .with_file("/ws/generated/vitest.config.js", "")
+            .with_file("/ws/generated/sub/vitest.config.js", "")
+            .with_file("/ws/kept/sub/vitest.config.js", "");
+        let fs = IgnoredFilesHidden::new(&memory, Path::new("/ws"));
+        assert_eq!(listed(&fs, "/ws/generated"), Vec::<String>::new());
+        assert_eq!(listed(&fs, "/ws/generated/sub"), Vec::<String>::new());
+        assert_eq!(listed(&fs, "/ws/kept/sub"), ["vitest.config.js"]);
     }
 }
