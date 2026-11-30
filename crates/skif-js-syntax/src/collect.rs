@@ -987,7 +987,8 @@ fn pure_expression(expression: &Expression<'_>) -> bool {
             element => element.as_expression().is_some_and(pure_expression),
         }),
         Expression::ObjectExpression(o) => o.properties.iter().all(|property| match property {
-            ObjectPropertyKind::ObjectProperty(p) => !p.computed && pure_expression(&p.value),
+            ObjectPropertyKind::ObjectProperty(p) => !p.key.is_computed() && pure_expression(&p.value),
+            ObjectPropertyKind::MethodProperty(m) => !m.key.is_computed(),
             ObjectPropertyKind::SpreadProperty(_) => false,
         }),
         Expression::ParenthesizedExpression(p) => pure_expression(&p.expression),
@@ -1009,12 +1010,16 @@ fn pure_class(class: &Class<'_>) -> bool {
             .is_none_or(|heritage| matches!(heritage.expression, Expression::Identifier(_)))
         && class.body.body.iter().all(|element| match element {
             ClassElement::StaticBlock(_) => false,
-            ClassElement::MethodDefinition(m) => m.decorators.is_empty() && !m.computed,
+            ClassElement::MethodDefinition(m) => m.decorators.is_empty() && !m.key.is_computed(),
             ClassElement::PropertyDefinition(p) => {
-                p.decorators.is_empty() && !p.computed && (!p.r#static || p.value.as_ref().is_none_or(pure_expression))
+                p.decorators.is_empty()
+                    && !p.key.is_computed()
+                    && (!p.r#static || p.value.as_ref().is_none_or(pure_expression))
             }
             ClassElement::AccessorProperty(p) => {
-                p.decorators.is_empty() && !p.computed && (!p.r#static || p.value.as_ref().is_none_or(pure_expression))
+                p.decorators.is_empty()
+                    && !p.key.is_computed()
+                    && (!p.r#static || p.value.as_ref().is_none_or(pure_expression))
             }
             ClassElement::TSIndexSignature(_) => true,
         })

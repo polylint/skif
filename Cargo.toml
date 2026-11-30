@@ -12,17 +12,17 @@ homepage = "https://polylint.github.io/skif/"
 repository = "https://github.com/polylint/skif"
 
 [workspace.dependencies]
-ahash = "0.8.12"
-anyhow = "1.0.104"
+ahash = "0.8.15"
+anyhow = "1.0.105"
 assert_cmd = "2.2.2"
 # Cache keys and envelope checksums (ADR 0007).
-blake3 = "1.8.7"
+blake3 = "1.8.8"
 # The binary payload of cached parse results (ADR 0007): self-describing, so fields left out when empty decode.
 ciborium = "0.2.2"
-clap = { version = "4.6.8", features = ["derive"] }
+clap = { version = "4.6.10", features = ["derive"] }
 criterion = { version = "0.8.2", features = ["html_reports"] }
-globset = "0.4.21"
-ignore = "0.4.34"
+globset = "0.4.22"
+ignore = "0.4.35"
 indexmap = { version = "2.14.2", features = ["serde"] }
 inquire = "0.9.5"
 insta = "1.49.0"
@@ -31,16 +31,16 @@ memchr = "2.8.3"
 napi = { version = "3", default-features = false, features = ["napi4"] }
 napi-build = "2"
 napi-derive = "3"
-nodejs-semver = "7.0.0"
+nodejs-semver = "8.0.0"
 # oxc releases break weekly; the oxc crates move in lockstep with poly (ADR 0007).
-oxc_allocator = "0.159.0"
-oxc_ast = "0.159.0"
-oxc_ast_visit = "0.159.0"
-oxc_parser = "0.159.0"
+oxc_allocator = "0.161.0"
+oxc_ast = "0.161.0"
+oxc_ast_visit = "0.161.0"
+oxc_parser = "0.161.0"
 oxc_resolver = "11.24.3"
-oxc_semantic = "0.159.0"
-oxc_span = "0.159.0"
-oxc_str = "0.159.0"
+oxc_semantic = "0.161.0"
+oxc_span = "0.161.0"
+oxc_str = "0.161.0"
 proptest = "1.12.0"
 rayon = "1.12.0"
 regex = "1.13.2"
@@ -75,15 +75,15 @@ skif-workspace = { path = "crates/skif-workspace", version = "=0.9.2" }
 strsim = "0.11.1"
 tempfile = "3.27.0"
 thiserror = "2.0.21"
-toml = { version = "1.2.1", features = ["preserve_order"] }
-toml_edit = "0.25.19"
+toml = { version = "1.2.3", features = ["preserve_order"] }
+toml_edit = "0.25.21"
 unicode-width = "0.2.3"
 # `skif update` only (ADR 0006): blocking HTTP with rustls on ring and gzip; roots from the OS store.
 ureq = { version = "3.5.2", default-features = false, features = ["rustls-no-provider", "gzip"] }
 which = "8.0.6"
 yaml_serde = "0.10"
-yamlpatch = "1.32"
-yamlpath = "1.32"
+yamlpatch = "1.33"
+yamlpath = "1.33"
 
 [workspace.lints.rust]
 unsafe_code = "forbid"

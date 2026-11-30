@@ -239,17 +239,20 @@ fn visit_member_result(visitor: &mut TypeNames, local: Local<'_, '_>, method: &s
     else {
         return;
     };
-    let value = object.properties.iter().find_map(|property| match property {
-        ObjectPropertyKind::ObjectProperty(property)
-            if !property.computed
-                && matches!(&property.key, PropertyKey::StaticIdentifier(key) if key.name.as_str() == method) =>
-        {
-            Some(&property.value)
+    let named =
+        |key: &PropertyKey<'_>| matches!(key, PropertyKey::StaticIdentifier(key) if key.name.as_str() == method);
+    for property in &object.properties {
+        match property {
+            ObjectPropertyKind::ObjectProperty(property) if named(&property.key) => {
+                visit_value_result(visitor, &property.value);
+                return;
+            }
+            ObjectPropertyKind::MethodProperty(property) if named(&property.key) => {
+                visit_function_result(visitor, &property.value);
+                return;
+            }
+            _ => {}
         }
-        _ => None,
-    });
-    if let Some(value) = value {
-        visit_value_result(visitor, value);
     }
 }
 
