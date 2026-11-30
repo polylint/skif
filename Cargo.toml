@@ -33,7 +33,7 @@ napi-build = "2"
 napi-derive = "3"
 nodejs-semver = "7.0.0"
 # oxc releases break weekly; the oxc crates move in lockstep with poly (ADR 0007).
-oxc_allocator = "0.159.0"
+oxc_allocator = "0.160.0"
 oxc_ast = "0.159.0"
 oxc_ast_visit = "0.159.0"
 oxc_parser = "0.159.0"
