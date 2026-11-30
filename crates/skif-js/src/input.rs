@@ -269,6 +269,12 @@ impl WorkspaceListing {
         }
     }
 
+    /// Whether `.gitignore` files apply to the run (not `--no-gitignore`).
+    #[must_use]
+    pub const fn gitignore(&self) -> bool {
+        self.gitignore
+    }
+
     /// The globs the plugins of the run compiled, which every package of the run searches for again.
     #[must_use]
     pub const fn globs(&self) -> &GlobCache {

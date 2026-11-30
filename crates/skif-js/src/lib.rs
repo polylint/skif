@@ -35,6 +35,7 @@ mod fixture;
 mod globs;
 mod graph;
 mod hoisting;
+mod ignored_fs;
 mod input;
 mod listed;
 mod lockfile;

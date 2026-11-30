@@ -7,6 +7,15 @@ All notable changes to this project are documented here. The format follows
 <!-- Keep a Changelog repeats Added/Changed/Fixed headings per version. -->
 <!-- markdownlint-disable MD024 -->
 
+## [Unreleased]
+
+### Fixed
+
+- A tool config file that git ignores no longer takes part in config discovery. A compiled `vitest.config.js` that
+  `tsc` writes beside `vitest.config.mts` made skif drop every finding of the package on a developer's machine while a
+  clean checkout reported them. Plugin config globs now skip the files that `.gitignore` and `.ignore` files hide, as
+  the source walk does; `--no-gitignore` brings them back. (#261)
+
 ## [0.9.2] - 2026-11-18
 
 ### Changed
