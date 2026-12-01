@@ -873,6 +873,7 @@ fn may_pick_component(call: &CallExpression<'_>) -> bool {
     };
     options.properties.iter().any(|property| match property {
         ObjectPropertyKind::ObjectProperty(property) => property.key.is_specific_static_name("resolveComponent"),
+        ObjectPropertyKind::MethodProperty(method) => method.key.is_specific_static_name("resolveComponent"),
         ObjectPropertyKind::SpreadProperty(_) => true,
     })
 }
@@ -1119,8 +1120,17 @@ fn glob_reads_source(options: Option<&Expression<'_>>) -> bool {
     };
     let mut query = None;
     for property in &options.properties {
-        let ObjectPropertyKind::ObjectProperty(property) = property else {
-            return false;
+        let property = match property {
+            ObjectPropertyKind::ObjectProperty(property) => property,
+            ObjectPropertyKind::MethodProperty(method)
+                if method
+                    .key
+                    .static_name()
+                    .is_some_and(|key| key != "query" && key != "as") =>
+            {
+                continue;
+            }
+            _ => return false,
         };
         let Some(key) = property.key.static_name() else {
             return false;
