@@ -7,6 +7,14 @@ All notable changes to this project are documented here. The format follows
 <!-- Keep a Changelog repeats Added/Changed/Fixed headings per version. -->
 <!-- markdownlint-disable MD024 -->
 
+## [0.9.3] - 2026-12-01
+
+### Changed
+
+- Upgraded Rust dependencies, including the oxc parser crates (0.159 to 0.161), `nodejs-semver` 8, `clap`,
+  `toml`, `toml_edit`, `yamlpath`, `yamlpatch`, `globset`, `ignore`, `blake3`, `ahash` and `anyhow`, and the
+  website and `@napi-rs/cli` JavaScript dependencies.
+
 ## [0.9.2] - 2026-11-18
 
 ### Changed
