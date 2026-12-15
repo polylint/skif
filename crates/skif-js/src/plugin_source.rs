@@ -5,11 +5,13 @@ use std::sync::Arc;
 
 use indexmap::IndexMap;
 use skif_config::{JsWorkspace, Override, PluginConfig, PluginOptions};
+use skif_core::FileSystem;
 use skif_js_plugins::{PackageSources, PluginContext, PluginId, PluginOutput, PluginPass, registry, resolve_pass_in};
 use skif_workspace::Workspace;
 
 use crate::config_check::relative_tsconfig;
 use crate::config_modules::ConfigModules;
+use crate::ignored_fs::IgnoredFilesHidden;
 use crate::input::{
     BuildDir, ConfigDependency, CustomElementLibrary, IncompleteCause, IncompleteEntries, IncompleteScope,
     InputRequest, InputSource, PathAlias, RunBinary, ScopedEntryRegex, WorkspaceInputs,
@@ -378,6 +380,13 @@ impl PluginSource {
         };
         let package_dir = package.dir.to_string_lossy().replace('\\', "/");
         let members = members_below(request.workspace, &package_dir);
+        // Config files are searched for in listings, which leave out what git ignores.
+        let visible = IgnoredFilesHidden::new(request.fs, &request.workspace.root);
+        let fs: &dyn FileSystem = if request.listing.gitignore() {
+            &visible
+        } else {
+            request.fs
+        };
         let context = PluginContext {
             dir: &dir,
             is_root: package.is_root,
@@ -385,7 +394,7 @@ impl PluginSource {
             dependencies: &dependencies,
             inherited_dependencies: &inherited,
             scripts: &scripts,
-            fs: request.fs,
+            fs,
             plugins: &plugins,
             modules: Some(&modules),
             nx: None,

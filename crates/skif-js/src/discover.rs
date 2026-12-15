@@ -83,7 +83,12 @@ fn lists_file(entries: &[DirEntry], name: &str) -> bool {
 /// The matchers of the ignore files listed in `entries`, the listing of `dir`, if any.
 ///
 /// Only files the listing names are opened, so a directory without ignore files costs no `open`.
-fn ignore_file_matcher(fs: &dyn FileSystem, dir: &Path, entries: &[DirEntry], gitignore: bool) -> Option<Gitignore> {
+pub(crate) fn ignore_file_matcher(
+    fs: &dyn FileSystem,
+    dir: &Path,
+    entries: &[DirEntry],
+    gitignore: bool,
+) -> Option<Gitignore> {
     let mut builder = GitignoreBuilder::new(dir);
     let mut any = false;
     for name in IGNORE_FILES
@@ -101,7 +106,7 @@ fn ignore_file_matcher(fs: &dyn FileSystem, dir: &Path, entries: &[DirEntry], gi
 }
 
 /// Whether the closest matcher with an opinion ignores `path`.
-fn is_ignored(matchers: &[Arc<Gitignore>], path: &Path, is_dir: bool) -> bool {
+pub(crate) fn is_ignored(matchers: &[Arc<Gitignore>], path: &Path, is_dir: bool) -> bool {
     for matcher in matchers.iter().rev() {
         match matcher.matched(path, is_dir) {
             Match::Ignore(_) => return true,
