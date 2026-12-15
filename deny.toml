@@ -27,6 +27,8 @@ skip = [
   { crate = "syn@2.0.119", reason = "transitive duplicate of syn 3 pulled in by different proc-macro dependencies" },
   { crate = "getrandom@0.2.17", reason = "ring 0.17, the rustls crypto provider of `skif update`, is still on getrandom 0.2; ahash uses 0.3" },
   { crate = "windows-sys@0.52.0", reason = "ring 0.17, the rustls crypto provider of `skif update`, is still on windows-sys 0.52" },
+  { crate = "windows-sys@0.61.2", reason = "errno, mio, rustix, tempfile and winapi-util still use windows-sys 0.61 while anstream and console moved to 0.101" },
+  { crate = "windows-link@0.2.1", reason = "libloading, parking_lot_core and the windows-* crates still use windows-link 0.2 while anstream and console moved to 0.101" },
 ]
 
 [sources]
