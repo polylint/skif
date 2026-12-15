@@ -909,7 +909,7 @@ pub enum NotJudgedScope {
     Package,
     /// `{"within": [globs]}`: only the files these globs match, relative to the package directory, are not judged.
     /// The globs are compiled once, as skif's analysis compiles them.
-    Within(IncompleteScopeGlobs),
+    Within(Box<IncompleteScopeGlobs>),
 }
 
 impl PartialEq for NotJudgedScope {
@@ -927,7 +927,7 @@ impl Eq for NotJudgedScope {}
 impl NotJudgedScope {
     /// A scope narrowed to `globs`.
     fn within(globs: Vec<String>) -> Self {
-        Self::Within(IncompleteScopeGlobs::new(globs))
+        Self::Within(Box::new(IncompleteScopeGlobs::new(globs)))
     }
 
     fn read(value: Option<&Value>) -> Self {

@@ -288,13 +288,18 @@ bazel = false
   imports without listing are `unlisted-dependencies`, as in knip, unless `[js] use-public-hoisting = true` counts
   them as available ([`[js]`](../../reference/configuration/#js)). `public_hoist_packages` is read only as a dict
   literal in the root `MODULE.bazel`, `WORKSPACE.bazel` or `WORKSPACE`.
+
 - Macros, `glob()` (but for the include patterns of a test target's), `select()` and variables in `BUILD` files are
   not evaluated (above).
+
 - A Bazel repository with a member lockfile that nothing names lists its directories for `BUILD` files on every run,
   until the lockfile is removed or allowed.
+
 - A `bazel-*` link member is left out of the analysis even when it was meant to be linted; `!bazel-*` is the supported
   layout.
+
 - Installing skif through rules_js is untested (above).
+
 - The exports of `srcs` and `data` files are judged, so an export that another Bazel target reads only through a
   module name that Bazel maps and skif does not resolve (a package name that an `npm_package` target gives and no
   `package.json`, `tsconfig` `paths` or `[js] paths` entry does) is `unused-exports`. Tag it `@public`, or name a

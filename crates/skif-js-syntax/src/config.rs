@@ -14,10 +14,10 @@ use oxc_ast::ast::{
     BlockStatement, CallExpression, CatchClause, ChainElement, ChainExpression, ComputedMemberExpression,
     ConditionalExpression, Declaration, ExportDefaultDeclarationKind, Expression, ExpressionStatement, ForInStatement,
     ForOfStatement, ForStatement, Function, IdentifierReference, IfStatement, ImportDeclarationSpecifier,
-    ImportOrExportKind, LogicalExpression, LogicalOperator, MemberExpression, NewExpression, ObjectProperty,
-    ObjectPropertyKind, Program, ReturnStatement, SimpleAssignmentTarget, Statement, StaticMemberExpression,
-    TaggedTemplateExpression, TemplateLiteral, UnaryExpression, UnaryOperator, VariableDeclaration,
-    VariableDeclarationKind, VariableDeclarator,
+    ImportOrExportKind, LogicalExpression, LogicalOperator, MemberExpression, NewExpression, ObjectMethodKind,
+    ObjectMethodProperty, ObjectProperty, ObjectPropertyKind, Program, PropertyKey, ReturnStatement,
+    SimpleAssignmentTarget, Statement, StaticMemberExpression, TaggedTemplateExpression, TemplateLiteral,
+    UnaryExpression, UnaryOperator, VariableDeclaration, VariableDeclarationKind, VariableDeclarator,
 };
 use oxc_ast_visit::{Visit, walk};
 use oxc_parser::{ParseOptions as OxcParseOptions, Parser};
@@ -2616,7 +2616,6 @@ impl<'a> Visit<'a> for OptionFinder<'_, '_, 'a> {
                 };
                 for property in &options.properties {
                     if let ObjectPropertyKind::ObjectProperty(p) = property
-                        && !p.method
                         && p.key
                             .static_name()
                             .is_some_and(|name| crate::js_string(name.as_js_str()) == self.key)
@@ -2672,7 +2671,43 @@ struct PropertyFinder<'t, 'p, 'a> {
     found: Vec<Value>,
 }
 
-impl PropertyFinder<'_, '_, '_> {
+impl<'a, 'q> PropertyFinder<'_, 'q, 'a> {
+    /// When `wanted` and `key` names the property looked for, pushes what `evaluate` gives with an evaluator that
+    /// shares the top-level constants evaluated so far and sees the names shadowed around the property.
+    fn record<'p>(
+        &mut self,
+        wanted: bool,
+        key: &PropertyKey<'_>,
+        evaluate: impl FnOnce(&Evaluator<'_, 'p, 'a>) -> Value,
+    ) where
+        'q: 'p,
+        'a: 'p,
+    {
+        if !wanted
+            || key
+                .static_name()
+                .is_none_or(|name| crate::js_string(name.as_js_str()) != self.key)
+        {
+            return;
+        }
+        let eval = Evaluator {
+            command_text: self.command_text,
+            ..Evaluator::in_file(self.top, self.bindings, self.file, std::mem::take(&mut self.evaluated))
+        };
+        let shadowed: Frame<'_, '_> = self
+            .shadowed
+            .iter()
+            .flatten()
+            .map(|name| (name.clone(), Binding::Value(Value::Unknown)))
+            .collect();
+        if !shadowed.is_empty() {
+            eval.frames.borrow_mut().push(shadowed);
+        }
+        let value = evaluate(&eval);
+        self.found.push(value);
+        self.evaluated = eval.evaluated.into_inner();
+    }
+
     /// Visits a scope with `walk`, the names `declared` holds shadowing top-level bindings inside it.
     fn in_scope(&mut self, declared: DeclaredNames, walk: impl FnOnce(&mut Self)) {
         self.shadowed.push(declared.0);
@@ -2776,38 +2811,26 @@ impl<'a> Visit<'a> for PropertyFinder<'_, '_, 'a> {
     }
 
     fn visit_object_property(&mut self, it: &ObjectProperty<'a>) {
-        let callable = self.call_with.and_then(|_| Callable::of_expression(&it.value));
-        let wanted = match self.call_with {
-            None => !it.method,
-            Some(_) => callable.is_some() && it.kind == oxc_ast::ast::PropertyKind::Init,
-        };
-        if wanted
-            && it
-                .key
-                .static_name()
-                .is_some_and(|name| crate::js_string(name.as_js_str()) == self.key)
-        {
-            let eval = Evaluator {
-                command_text: self.command_text,
-                ..Evaluator::in_file(self.top, self.bindings, self.file, std::mem::take(&mut self.evaluated))
-            };
-            let shadowed: Frame<'_, '_> = self
-                .shadowed
-                .iter()
-                .flatten()
-                .map(|name| (name.clone(), Binding::Value(Value::Unknown)))
-                .collect();
-            if !shadowed.is_empty() {
-                eval.frames.borrow_mut().push(shadowed);
-            }
-            let value = match (self.call_with, callable) {
-                (Some(argument), Some(callable)) => eval.call_with(callable, Value::from(argument.clone()), 0),
-                _ => eval.expr(&it.value, 0),
-            };
-            self.found.push(value);
-            self.evaluated = eval.evaluated.into_inner();
-        }
+        let call_with = self.call_with;
+        let callable = call_with.and_then(|_| Callable::of_expression(&it.value));
+        let wanted = call_with.is_none() || callable.is_some();
+        self.record(wanted, &it.key, |eval| match (call_with, callable) {
+            (Some(argument), Some(callable)) => eval.call_with(callable, Value::from(argument.clone()), 0),
+            _ => eval.expr(&it.value, 0),
+        });
         walk::walk_object_property(self, it);
+    }
+
+    fn visit_object_method_property(&mut self, it: &ObjectMethodProperty<'a>) {
+        let call_with = self.call_with;
+        let method = it.kind == ObjectMethodKind::Method;
+        let callable = Callable::Function(&it.value);
+        let wanted = call_with.is_some() == method;
+        self.record(wanted, &it.key, |eval| match call_with {
+            Some(argument) => eval.call_with(callable, Value::from(argument.clone()), 0),
+            None => eval.invoke(callable, None, false, 0),
+        });
+        walk::walk_object_method_property(self, it);
     }
 }
 
@@ -4261,6 +4284,7 @@ impl<'p, 'a> Evaluator<'_, 'p, 'a> {
                             .map(|argument| Value::Object(vec![(key.clone(), argument)])),
                     );
                 }
+                ObjectPropertyKind::MethodProperty(_) => {}
                 ObjectPropertyKind::SpreadProperty(s) => {
                     out.extend(self.nested_call_arguments(&s.argument, &spread, depth));
                 }
@@ -4905,12 +4929,14 @@ impl<'p, 'a> Evaluator<'_, 'p, 'a> {
                         out.push((UNKNOWN_SPREAD.to_owned(), Value::Unknown));
                         continue;
                     };
-                    let value = if p.method || p.kind != oxc_ast::ast::PropertyKind::Init {
-                        Value::Unknown
-                    } else {
-                        self.expr(&p.value, depth)
-                    };
-                    out.push((crate::js_string(key.as_js_str()), value));
+                    out.push((crate::js_string(key.as_js_str()), self.expr(&p.value, depth)));
+                }
+                ObjectPropertyKind::MethodProperty(m) => {
+                    let key = m
+                        .key
+                        .static_name()
+                        .map_or_else(|| UNKNOWN_SPREAD.to_owned(), |key| crate::js_string(key.as_js_str()));
+                    out.push((key, Value::Unknown));
                 }
             }
         }

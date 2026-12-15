@@ -93,8 +93,8 @@ fn out_of_range_numbers_are_unsupported() {
         "99999999999999999999",
         "1.99999999999999999999",
         "99999999999999999999.1",
-        "900719925474100",
-        "1.900719925474100",
+        "9007199254740992",
+        "1.9007199254740992",
         "^99999999999999999999",
         "~99999999999999999999",
         ">99999999999999999999",
@@ -107,6 +107,7 @@ fn out_of_range_numbers_are_unsupported() {
         "1.2.99999999999999999999",
         "^1.2.99999999999999999999",
         "99999999999999999999.0.0",
+        "^9007199254740991",
         "18446744073709551615",
         "18446744073709551616",
         "1.18446744073709551615",
@@ -140,7 +141,7 @@ fn out_of_range_numbers_nested_in_other_variants_do_not_panic() {
 
 #[test]
 fn largest_safe_numbers_still_parse_and_do_not_panic() {
-    let max = "900719925474099";
+    let max = "9007199254740991";
     let major = Specifier::new(max);
     assert!(matches!(&*major, Specifier::Major(_)), "got {major:?}");
     assert!(major.get_node_version().is_some());
@@ -150,11 +151,13 @@ fn largest_safe_numbers_still_parse_and_do_not_panic() {
     assert!(matches!(&*minor, Specifier::Minor(_)), "got {minor:?}");
     exercise(&minor, &minor);
 
-    let range_major = Specifier::new(&format!("^{max}"));
+    // A range stops below the next number, which the largest one has no room for.
+    let below_max = "9007199254740990";
+    let range_major = Specifier::new(&format!("^{below_max}"));
     assert!(matches!(&*range_major, Specifier::RangeMajor(_)), "got {range_major:?}");
     exercise(&range_major, &range_major);
 
-    let range_minor = Specifier::new(&format!("~1.{max}"));
+    let range_minor = Specifier::new(&format!("~1.{below_max}"));
     assert!(matches!(&*range_minor, Specifier::RangeMinor(_)), "got {range_minor:?}");
     exercise(&range_minor, &range_minor);
 }

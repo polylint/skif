@@ -292,24 +292,28 @@ impl Roots<'_, '_> {
             .map(|property| (property.span().start, property.span().end))
             .collect();
         for (index, kind) in object.properties.iter().enumerate() {
-            let ObjectPropertyKind::ObjectProperty(property) = kind else {
-                continue;
+            let (key, value) = match kind {
+                ObjectPropertyKind::ObjectProperty(property) => (&property.key, Some(&property.value)),
+                ObjectPropertyKind::MethodProperty(method) => (&method.key, None),
+                ObjectPropertyKind::SpreadProperty(_) => continue,
             };
-            let Some(key) = property.key.static_name() else {
+            let Some(key) = key.static_name() else {
                 continue;
             };
             path.push(PathSegment::Key(crate::js_string(key.as_js_str())));
             let (previous_end, next_start) = neighbours(&spans, index, object.span.start + 1, object.span.end);
             let (start, end) = spans[index];
             let mut texts = self.leading(previous_end, start);
-            texts.extend(self.after_opening_bracket(&property.value));
+            texts.extend(value.map_or_default(|value| self.after_opening_bracket(value)));
             texts.extend(self.trailing(end, next_start));
             if !texts.is_empty() {
                 self.out
                     .properties
                     .push(PropertyComment::new(path.clone(), texts.join(" ")));
             }
-            self.value(&property.value, path);
+            if let Some(value) = value {
+                self.value(value, path);
+            }
             path.pop();
         }
     }

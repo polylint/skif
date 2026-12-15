@@ -16,6 +16,14 @@ All notable changes to this project are documented here. The format follows
   clean checkout reported them. Plugin config globs now skip the files that `.gitignore` and `.ignore` files hide, as
   the source walk does; `--no-gitignore` brings them back. (#261)
 
+## [0.9.3] - 2026-12-01
+
+### Changed
+
+- Upgraded Rust dependencies, including the oxc parser crates (0.159 to 0.161), `nodejs-semver` 8, `clap`,
+  `toml`, `toml_edit`, `yamlpath`, `yamlpatch`, `globset`, `ignore`, `blake3`, `ahash` and `anyhow`, and the
+  website and `@napi-rs/cli` JavaScript dependencies.
+
 ## [0.9.2] - 2026-11-18
 
 ### Changed

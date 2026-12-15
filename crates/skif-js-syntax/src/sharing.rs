@@ -85,11 +85,11 @@ use oxc_ast::ast::{
     ExportDeclaration, ExportDefaultDeclaration, ExportDefaultDeclarationKind, Expression, ExpressionStatement,
     ForInStatement, ForOfStatement, ForStatement, ForStatementLeft, FormalParameter, FormalParameters, Function,
     IdentifierReference, ImportDeclaration, ImportDeclarationSpecifier, LogicalOperator, MemberExpression,
-    MethodDefinition, MethodDefinitionKind, NewExpression, ObjectAssignmentTarget, ObjectExpression, ObjectPattern,
-    ObjectProperty, ObjectPropertyKind, PrivateFieldExpression, Program, PropertyDefinition, PropertyKey, PropertyKind,
-    ReturnStatement, SimpleAssignmentTarget, StaticBlock, StaticMemberExpression, Super, TaggedTemplateExpression,
-    ThisExpression, UnaryExpression, UnaryOperator, VariableDeclaration, VariableDeclarationKind, VariableDeclarator,
-    WhileStatement, WithStatement, YieldExpression,
+    MethodDefinition, MethodDefinitionKind, NewExpression, ObjectAssignmentTarget, ObjectExpression, ObjectMethodKind,
+    ObjectMethodProperty, ObjectPattern, ObjectProperty, ObjectPropertyKind, PrivateFieldExpression, Program,
+    PropertyDefinition, PropertyKey, ReturnStatement, SimpleAssignmentTarget, StaticBlock, StaticMemberExpression,
+    Super, TaggedTemplateExpression, ThisExpression, UnaryExpression, UnaryOperator, VariableDeclaration,
+    VariableDeclarationKind, VariableDeclarator, WhileStatement, WithStatement, YieldExpression,
 };
 use oxc_ast_visit::{Visit, walk};
 use oxc_semantic::{ReferenceId, ScopeFlags, ScopeId, Scoping, SemanticBuilder, SymbolId};
@@ -1027,6 +1027,20 @@ impl Sharing<'_> {
         match self.owned_function() {
             Some(caller) => self.implicit.calls.push(ThisCall { caller, method, site }),
             None => self.wrote_this(site, false),
+        }
+    }
+
+    /// Records that the function of `scope`, held at an object, has the object as `this` when it is called on it, and
+    /// is a method of it at `method` when that is a name.
+    fn own_object_function(&mut self, scope: ScopeId, method: Option<String>) {
+        let maker = self
+            .functions
+            .last()
+            .copied()
+            .unwrap_or_else(|| self.scoping.root_scope_id());
+        self.method_sites.insert(scope, ThisSite::Made(maker));
+        if !self.implicit.accessors.described.contains(&scope) {
+            self.implicit.own(scope, method);
         }
     }
 
@@ -2799,24 +2813,24 @@ impl<'a> Visit<'a> for Sharing<'_> {
     }
 
     fn visit_object_property(&mut self, it: &ObjectProperty<'a>) {
-        // A method, a getter, a setter or a function value has the object as `this` when it is called on it.
+        // A function value has the object as `this` when it is called on it.
         if let Expression::FunctionExpression(function) = it.value.get_inner_expression()
             && let Some(scope) = function.scope_id.get()
         {
-            let maker = self
-                .functions
-                .last()
-                .copied()
-                .unwrap_or_else(|| self.scoping.root_scope_id());
-            self.method_sites.insert(scope, ThisSite::Made(maker));
-            if !self.implicit.accessors.described.contains(&scope) {
-                let method = (it.kind == PropertyKind::Init).then(|| key_name(&it.key));
-                self.implicit.own(scope, method.flatten());
-            }
-        } else if it.kind == PropertyKind::Init {
+            self.own_object_function(scope, key_name(&it.key));
+        } else {
             self.note_key_value(key_name(&it.key), &it.value);
         }
         walk::walk_object_property(self, it);
+    }
+
+    fn visit_object_method_property(&mut self, it: &ObjectMethodProperty<'a>) {
+        // A method, a getter or a setter has the object as `this` when it is called on it.
+        if let Some(scope) = it.value.scope_id.get() {
+            let name = (it.kind == ObjectMethodKind::Method).then(|| key_name(&it.key));
+            self.own_object_function(scope, name.flatten());
+        }
+        walk::walk_object_method_property(self, it);
     }
 
     fn visit_export_default_declaration(&mut self, it: &ExportDefaultDeclaration<'a>) {
@@ -2855,7 +2869,8 @@ impl<'a> Visit<'a> for Sharing<'_> {
                     self.note_implicit_site(&spread.argument, vec![Run::Key(None)], On::Itself);
                 }
                 ObjectPropertyKind::ObjectProperty(p) if spreads => self.implicit.replace(key_name(&p.key)),
-                ObjectPropertyKind::ObjectProperty(_) => {}
+                ObjectPropertyKind::MethodProperty(m) if spreads => self.implicit.replace(key_name(&m.key)),
+                ObjectPropertyKind::ObjectProperty(_) | ObjectPropertyKind::MethodProperty(_) => {}
             }
         }
         self.implicit.containers.push(it.span);
@@ -3465,6 +3480,16 @@ impl Refs<'_> {
         self.method = false;
     }
 
+    /// Visits the function `function` of a method, a getter or a setter as a method.
+    fn property_function<'a>(&mut self, function: &Function<'a>)
+    where
+        Self: Visit<'a>,
+    {
+        self.method = true;
+        self.visit_function(function, ScopeFlags::Function);
+        self.method = false;
+    }
+
     /// Visits what `visit` visits as held somewhere at or below where it is.
     fn opaque(&mut self, visit: impl FnOnce(&mut Self)) {
         let saved = (self.exact, self.frozen);
@@ -3572,7 +3597,6 @@ impl<'a> Visit<'a> for Refs<'_> {
                     let key = p
                         .key
                         .static_name()
-                        .filter(|_| !p.method && p.kind == PropertyKind::Init)
                         .map(|key| crate::js_string(key.as_js_str()))
                         .filter(|key| key != "__proto__");
                     match key {
@@ -3583,6 +3607,10 @@ impl<'a> Visit<'a> for Refs<'_> {
                         }),
                     }
                 }
+                ObjectPropertyKind::MethodProperty(m) => self.opaque(|refs| {
+                    refs.visit_property_key(&m.key);
+                    refs.property_function(&m.value);
+                }),
                 ObjectPropertyKind::SpreadProperty(s) => self.spread(&s.argument),
             }
         }
@@ -4333,13 +4361,15 @@ fn implicit_run(scoping: &Scoping, key: &PropertyKey<'_>, accessor: bool) -> Opt
     iterates.then_some(Run::Iteration)
 }
 
-/// The scope of the function an object property holds and [`implicit_run`] of it, when it holds one that is no arrow
-/// function and code runs it so.
-fn property_run(scoping: &Scoping, property: &ObjectProperty<'_>) -> Option<(ScopeId, Run)> {
-    let Expression::FunctionExpression(function) = property.value.get_inner_expression() else {
-        return None;
-    };
-    let run = implicit_run(scoping, &property.key, property.kind != PropertyKind::Init)?;
+/// The scope of `function`, held at `key` of an object, and [`implicit_run`] of it, when code runs it so: `function`
+/// is no arrow function.
+fn property_run(
+    scoping: &Scoping,
+    key: &PropertyKey<'_>,
+    function: &Function<'_>,
+    accessor: bool,
+) -> Option<(ScopeId, Run)> {
+    let run = implicit_run(scoping, key, accessor)?;
     Some((function.scope_id.get()?, run))
 }
 
@@ -4402,7 +4432,7 @@ fn described_keys<'b, 'a>(descriptors: &'b ObjectExpression<'a>) -> Vec<(Option<
                 Expression::ObjectExpression(descriptor) => Some((key_name(&p.key), &**descriptor)),
                 _ => None,
             },
-            ObjectPropertyKind::SpreadProperty(_) => None,
+            ObjectPropertyKind::MethodProperty(_) | ObjectPropertyKind::SpreadProperty(_) => None,
         })
         .collect()
 }
@@ -4413,13 +4443,16 @@ fn descriptor_accessors(descriptor: &ObjectExpression<'_>) -> Vec<ScopeId> {
         .properties
         .iter()
         .filter_map(|property| match property {
-            ObjectPropertyKind::ObjectProperty(p)
-                if p.kind == PropertyKind::Init && matches!(key_name(&p.key).as_deref(), Some("get" | "set")) =>
-            {
+            ObjectPropertyKind::ObjectProperty(p) if matches!(key_name(&p.key).as_deref(), Some("get" | "set")) => {
                 match p.value.get_inner_expression() {
                     Expression::FunctionExpression(function) => function.scope_id.get(),
                     _ => None,
                 }
+            }
+            ObjectPropertyKind::MethodProperty(m)
+                if m.kind == ObjectMethodKind::Method && matches!(key_name(&m.key).as_deref(), Some("get" | "set")) =>
+            {
+                m.value.scope_id.get()
             }
             _ => None,
         })
@@ -4445,10 +4478,20 @@ struct FindAccessors<'s> {
 
 impl<'a> Visit<'a> for FindAccessors<'_> {
     fn visit_object_property(&mut self, it: &ObjectProperty<'a>) {
-        if let Some((scope, run)) = property_run(self.scoping, it) {
+        if let Expression::FunctionExpression(function) = it.value.get_inner_expression()
+            && let Some((scope, run)) = property_run(self.scoping, &it.key, function, false)
+        {
             self.found.add(scope, run);
         }
         walk::walk_object_property(self, it);
+    }
+
+    fn visit_object_method_property(&mut self, it: &ObjectMethodProperty<'a>) {
+        let accessor = it.kind != ObjectMethodKind::Method;
+        if let Some((scope, run)) = property_run(self.scoping, &it.key, &it.value, accessor) {
+            self.found.add(scope, run);
+        }
+        walk::walk_object_method_property(self, it);
     }
 
     fn visit_method_definition(&mut self, it: &MethodDefinition<'a>) {
@@ -4690,14 +4733,12 @@ fn is_primitive_record(names: Names<'_>, expr: &Expression<'_>) -> bool {
     };
     object.properties.iter().all(|property| match property {
         ObjectPropertyKind::ObjectProperty(p) => {
-            !p.method
-                && p.kind == PropertyKind::Init
-                && p.key
-                    .static_name()
-                    .is_some_and(|key| crate::js_string(key.as_js_str()) != "__proto__")
+            p.key
+                .static_name()
+                .is_some_and(|key| crate::js_string(key.as_js_str()) != "__proto__")
                 && is_primitive(names, &p.value)
         }
-        ObjectPropertyKind::SpreadProperty(_) => false,
+        ObjectPropertyKind::MethodProperty(_) | ObjectPropertyKind::SpreadProperty(_) => false,
     })
 }
 
@@ -4786,10 +4827,8 @@ fn copies(names: Names<'_>, call: &CallExpression<'_>) -> bool {
 fn function_free(names: Names<'_>, expr: &Expression<'_>) -> bool {
     match expr.get_inner_expression() {
         Expression::ObjectExpression(object) => object.properties.iter().all(|property| match property {
-            ObjectPropertyKind::ObjectProperty(p) => {
-                !p.method && p.kind == PropertyKind::Init && function_free(names, &p.value)
-            }
-            ObjectPropertyKind::SpreadProperty(_) => false,
+            ObjectPropertyKind::ObjectProperty(p) => function_free(names, &p.value),
+            ObjectPropertyKind::MethodProperty(_) | ObjectPropertyKind::SpreadProperty(_) => false,
         }),
         Expression::ArrayExpression(array) => array.elements.iter().all(|element| match element {
             ArrayExpressionElement::SpreadElement(_) => false,
@@ -5289,6 +5328,7 @@ fn add_given_parts<'b, 'a>(expr: &'b Expression<'a>, parts: &mut Vec<(&'b Identi
             for property in &object.properties {
                 match property {
                     ObjectPropertyKind::ObjectProperty(p) => add_given_parts(&p.value, parts),
+                    ObjectPropertyKind::MethodProperty(_) => {}
                     ObjectPropertyKind::SpreadProperty(s) => add_given_parts(&s.argument, parts),
                 }
             }
@@ -5344,9 +5384,8 @@ fn given_in_full(expr: &Expression<'_>) -> bool {
         | Expression::BinaryExpression(_)
         | Expression::UnaryExpression(_) => true,
         Expression::ObjectExpression(object) => object.properties.iter().all(|property| match property {
-            ObjectPropertyKind::ObjectProperty(p) => {
-                !p.method && p.kind == PropertyKind::Init && given_in_full(&p.value)
-            }
+            ObjectPropertyKind::ObjectProperty(p) => given_in_full(&p.value),
+            ObjectPropertyKind::MethodProperty(_) => false,
             ObjectPropertyKind::SpreadProperty(s) => given_in_full(&s.argument),
         }),
         Expression::ArrayExpression(array) => array.elements.iter().all(|element| match element {
