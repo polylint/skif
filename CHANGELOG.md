@@ -7,7 +7,13 @@ All notable changes to this project are documented here. The format follows
 <!-- Keep a Changelog repeats Added/Changed/Fixed headings per version. -->
 <!-- markdownlint-disable MD024 -->
 
-## [Unreleased]
+## [0.9.4] - 2026-12-15
+
+### Changed
+
+- Upgraded Rust dependencies, including the oxc parser crates (0.161 to 0.163), `oxc_resolver`, `serde-saphyr` 3,
+  `serde_toon_format` 0.3, `rustls`, `ureq`, `similar`, `indexmap`, and the website packages (`astro` 7.5.1 and
+  `@astrojs/starlight` 0.43.3).
 
 ### Fixed
 
