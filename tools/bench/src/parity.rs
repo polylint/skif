@@ -4737,8 +4737,11 @@ impl KnipReads {
                     continue;
                 };
                 let one_name = matches!(
-                    pattern.elements.get(at),
-                    Some(Some(BindingPattern::BindingIdentifier(_)))
+                    pattern
+                        .elements
+                        .get(at)
+                        .and_then(|element| element.as_binding_pattern()),
+                    Some(BindingPattern::BindingIdentifier(_))
                 );
                 self.bind(start, specifier, one_name);
             }

@@ -454,9 +454,9 @@ struct Resolvers {
 
 /// The `tsconfig.json` files `oxc_resolver` cannot load, and the directories whose importers meet them first.
 ///
-/// `oxc_resolver` keeps a `tsconfig` only once it loaded, so one that fails (it extends a package that is not
-/// installed) is read and parsed again for every importer below it, before the resolution falls back to the
-/// resolver without a `tsconfig`. The failure is the same for every importer whose nearest `tsconfig` it is.
+/// `oxc_resolver` keeps a `tsconfig` only once it loaded, so one that fails to load (an unparsable file, a circular
+/// `extends`) is read and parsed again for every importer below it, before the resolution falls back to the resolver
+/// without a `tsconfig`. The failure is the same for every importer whose nearest `tsconfig` it is.
 struct TsconfigFailures {
     fs: Arc<dyn FileSystem>,
     /// Why the nearest `tsconfig.json` at or above a directory cannot be loaded, by directory; `None` when it loads,
@@ -3083,8 +3083,8 @@ generated/index.ts
         let files = [
             ("package.json", ROOT),
             ("packages/a/package.json", r#"{"name":"@x/a"}"#),
-            // The base config is a package that is not installed, as in a checkout before `install`.
-            ("packages/a/tsconfig.json", r#"{"extends":"@x/tsconfig/base.json"}"#),
+            // A config that cannot be parsed, the way a broken hand edit or a partial write leaves one.
+            ("packages/a/tsconfig.json", r#"{"extends": "#),
             ("packages/a/src/a.ts", ""),
             ("packages/a/src/b.ts", ""),
             ("packages/a/src/c.ts", ""),

@@ -38,10 +38,17 @@ impl HttpRegistry {
             .into_iter()
             .map(|der| Certificate::from_der(der.as_ref()).to_owned())
             .collect();
+        // ring is kept because aws-lc-rs needs a C toolchain (ADR 0006); rustls deprecates ring for having no
+        // post-quantum key exchange, not for a defect in this provider.
+        #[allow(
+            deprecated,
+            reason = "ring avoids the aws-lc-rs C toolchain and has no non-deprecated constructor"
+        )]
+        let provider = rustls::crypto::ring::default_provider();
         let tls = TlsConfig::builder()
             .provider(TlsProvider::Rustls)
             .root_certs(RootCerts::new_with_certs(&roots))
-            .unversioned_rustls_crypto_provider(Arc::new(rustls::crypto::ring::default_provider()))
+            .unversioned_rustls_crypto_provider(Arc::new(provider))
             .build();
         let agent: Agent = Agent::config_builder()
             .tls_config(tls)

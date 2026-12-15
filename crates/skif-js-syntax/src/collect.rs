@@ -169,8 +169,10 @@ pub(crate) fn binding_ids(pattern: &BindingPattern<'_>, out: &mut Vec<(String, O
             }
         }
         BindingPattern::ArrayPattern(a) => {
-            for element in a.elements.iter().flatten() {
-                binding_ids(element, out);
+            for element in &a.elements {
+                if let Some(element) = element.as_binding_pattern() {
+                    binding_ids(element, out);
+                }
             }
             if let Some(rest) = &a.rest {
                 binding_ids(&rest.argument, out);

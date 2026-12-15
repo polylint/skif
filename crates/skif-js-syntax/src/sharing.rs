@@ -1745,8 +1745,10 @@ impl Sharing<'_> {
         }
         match target.as_assignment_target_pattern() {
             Some(AssignmentTargetPattern::ArrayAssignmentTarget(array)) => {
-                for element in array.elements.iter().flatten() {
-                    self.default_target_parts(element, places, defaults);
+                for element in &array.elements {
+                    if let Some(element) = element.as_assignment_target_maybe_default() {
+                        self.default_target_parts(element, places, defaults);
+                    }
                 }
                 if let Some(rest) = &array.rest {
                     self.target_parts(&rest.target, places, defaults);

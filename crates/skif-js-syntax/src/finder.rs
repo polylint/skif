@@ -460,7 +460,7 @@ pub(crate) fn promise_all_imports<'p, 'a>(
         .take_while(|element| !matches!(element, ArrayExpressionElement::SpreadElement(_)))
         .zip(&pattern.elements)
         .filter_map(|(element, binding)| {
-            let binding = binding.as_ref()?;
+            let binding = binding.as_binding_pattern()?;
             let Expression::ImportExpression(import) = element.as_expression()?.get_inner_expression() else {
                 return None;
             };
