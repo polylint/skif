@@ -76,7 +76,7 @@ strsim = "0.11.1"
 tempfile = "3.27.0"
 thiserror = "2.0.21"
 toml = { version = "1.2.3", features = ["preserve_order"] }
-toml_edit = "0.25.21"
+toml_edit = "0.25.22"
 unicode-width = "0.2.3"
 # `skif update` only (ADR 0006): blocking HTTP with rustls on ring and gzip; roots from the OS store.
 ureq = { version = "3.6.0", default-features = false, features = ["rustls-no-provider", "gzip"] }
