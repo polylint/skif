@@ -7,6 +7,13 @@ All notable changes to this project are documented here. The format follows
 <!-- Keep a Changelog repeats Added/Changed/Fixed headings per version. -->
 <!-- markdownlint-disable MD024 -->
 
+## [0.9.5] - 2026-12-21
+
+### Changed
+
+- Upgraded Rust dependencies, including `toml_edit` 0.25.22 and the lockfile patch releases; the oxc parser crates stay
+  at 0.163.
+
 ## [0.9.4] - 2026-12-15
 
 ### Changed
