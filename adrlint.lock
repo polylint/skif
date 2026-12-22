@@ -80,3 +80,8 @@ blake3 = "474606906bef3a807f801b5a8c3fbdd0f71d6720041740f7f1f8b20c8dcf471b"
 number = 16
 status = "accepted"
 blake3 = "807ee7ad283620021f6d2aec696d31fcadbdf2de40f0deb465172c59f71e0186"
+
+[adrs."adrs/0017-the-agent-plugin-is-generated-with-ai-rulez.md"]
+number = 17
+status = "accepted"
+blake3 = "900fcdbb578ccc407c156ffb3437a4c58159d30c38aae81bf87e5a8a3cef9d4d"

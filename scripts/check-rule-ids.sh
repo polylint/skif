@@ -47,8 +47,8 @@ total="$(grep -c . rule-ids.txt)"
 js_total="$(grep -cE '^\| \[`[a-z0-9-]+`\]\(#[a-z0-9-]+\) \| js \|' docs/rules.md || true)"
 count_files=(README.md crates/*/README.md npm-package/README.md CONTRIBUTING.md .ai-rulez/context/*.md)
 while IFS= read -r -d '' file; do count_files+=("$file"); done < <(find website/src/content -name '*.md*' -print0)
-if [[ -d skills ]]; then
-  while IFS= read -r -d '' file; do count_files+=("$file"); done < <(find skills -name '*.md' -print0)
+if [[ -d plugin/.ai-rulez/skills ]]; then
+  while IFS= read -r -d '' file; do count_files+=("$file"); done < <(find plugin/.ai-rulez/skills -name '*.md' -print0)
 fi
 # shellcheck disable=SC2016
 while IFS=: read -r file line claim; do

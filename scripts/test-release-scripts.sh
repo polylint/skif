@@ -273,10 +273,27 @@ rm "${work}/codes/skif-migrate"
 tree="${work}/tree"
 mkdir -p "$tree"
 tar -cf - Cargo.toml Cargo.lock crates/*/Cargo.toml npm-package/package.json poly-hooks.toml .pre-commit-hooks.yaml action.yml scripts \
-  .github/workflows/publish.yaml README.md CONTRIBUTING.md website/src/content/docs .claude-plugin .codex-plugin skills |
+  .github/workflows/publish.yaml README.md CONTRIBUTING.md website/src/content/docs plugin skills |
   tar -xf - -C "$tree"
 current="$(bash scripts/check-versions.sh 2>/dev/null | sed -n 's/.*agree on \(.*\)/\1/p')"
 [[ -n "$current" ]] || fail "check-versions: the repository itself is inconsistent"
+
+# A stub for `ai-rulez generate --plugin`: renders the versions of plugin/.ai-rulez/config.plugins.toml into the
+# generated manifests, the part of the generation a version bump changes. `lock` is a no-op.
+ai_rulez_stub="${work}/ai-rulez-stub"
+cat >"$ai_rulez_stub" <<'STUB'
+#!/usr/bin/env bash
+[[ "$1" == generate ]] || exit 0
+version="$(sed -nE '/^\[plugin\]/,/^\[/{s/^version = "([^"]*)".*/\1/p;}' plugin/.ai-rulez/config.plugins.toml)"
+for manifest in plugin/.claude-plugin/plugin.json plugin/.codex-plugin/plugin.json plugin/.mcp.json; do
+  tmp="$(mktemp)"
+  jq --arg v "$version" 'if has("version") then .version = $v else . end | if .mcpServers | type == "object" then .mcpServers.skif.args[1] = "@polylint/skif@" + $v else . end' "$manifest" >"$tmp"
+  cat "$tmp" >"$manifest"
+  rm -f "$tmp"
+done
+STUB
+chmod +x "$ai_rulez_stub"
+export AI_RULEZ="$ai_rulez_stub"
 
 expect "release-bump rejects a bad version" 1 env SKIP_CARGO_UPDATE=1 bash "${tree}/scripts/release-bump.sh" 1.2
 expect "release-bump bumps every surface" 0 env SKIP_CARGO_UPDATE=1 bash "${tree}/scripts/release-bump.sh" 9.8.7
@@ -307,11 +324,16 @@ expect "check-versions with the glibc matrix restored" 0 bash "${tree}/scripts/c
 grep -qF 'SKIF_VERSION="${SKIF_VERSION:-v9.8.7}"' "${tree}/scripts/pre-commit/run-skif.sh" || fail "release-bump: launcher pin"
 grep -qF 'BAKED_VERSION: "9.8.7"' "${tree}/action.yml" || fail "release-bump: the Action's baked version"
 grep -qF '"=9.8.7"' "${tree}/Cargo.toml" || fail "release-bump: internal dependency pin"
-for manifest in .claude-plugin/plugin.json .codex-plugin/plugin.json; do
+for manifest in plugin/.claude-plugin/plugin.json plugin/.codex-plugin/plugin.json; do
   [[ "$(jq -r '.version' "${tree}/${manifest}")" == 9.8.7 ]] || fail "release-bump: ${manifest} version"
+done
+for manifest in plugin/.claude-plugin/plugin.json plugin/.mcp.json; do
   [[ "$(jq -c '.mcpServers.skif.args' "${tree}/${manifest}")" == '["-y","@polylint/skif@9.8.7","mcp"]' ]] ||
     fail "release-bump: ${manifest} MCP server pin"
 done
+grep -qxF 'version = "9.8.7"' "${tree}/plugin/.ai-rulez/config.plugins.toml" || fail "release-bump: plugin source version"
+grep -qF 'args = ["-y", "@polylint/skif@9.8.7", "mcp"]' "${tree}/plugin/.ai-rulez/config.plugins.toml" ||
+  fail "release-bump: plugin source MCP server pin"
 
 jq '.version = "0.0.1"' "${tree}/npm-package/package.json" >"${work}/package.json"
 cat "${work}/package.json" >"${tree}/npm-package/package.json"
@@ -319,20 +341,24 @@ expect "check-versions catches a drifted npm version" 1 bash "${tree}/scripts/ch
 expect_in_out "check-versions drift" "npm-package/package.json version"
 jq '.version = "9.8.7"' "${tree}/npm-package/package.json" >"${work}/package.json"
 cat "${work}/package.json" >"${tree}/npm-package/package.json"
-jq '.version = "0.0.1"' "${tree}/.codex-plugin/plugin.json" >"${work}/plugin.json"
-cat "${work}/plugin.json" >"${tree}/.codex-plugin/plugin.json"
+jq '.version = "0.0.1"' "${tree}/plugin/.codex-plugin/plugin.json" >"${work}/plugin.json"
+cat "${work}/plugin.json" >"${tree}/plugin/.codex-plugin/plugin.json"
 expect "check-versions catches a drifted agent plugin version" 1 bash "${tree}/scripts/check-versions.sh" 9.8.7
-expect_in_out "check-versions plugin drift" ".codex-plugin/plugin.json version: expected 9.8.7, found 0.0.1"
-jq '.version = "9.8.7"' "${tree}/.codex-plugin/plugin.json" >"${work}/plugin.json"
-cat "${work}/plugin.json" >"${tree}/.codex-plugin/plugin.json"
-cp "${tree}/.claude-plugin/plugin.json" "${work}/claude-plugin.json"
-jq '.mcpServers.skif.args[1] = "@polylint/skif@0.0.1"' "${work}/claude-plugin.json" >"${tree}/.claude-plugin/plugin.json"
+expect_in_out "check-versions plugin drift" "plugin/.codex-plugin/plugin.json version: expected 9.8.7, found 0.0.1"
+jq '.version = "9.8.7"' "${tree}/plugin/.codex-plugin/plugin.json" >"${work}/plugin.json"
+cat "${work}/plugin.json" >"${tree}/plugin/.codex-plugin/plugin.json"
+sed -i.bak 's/^version = "9.8.7"/version = "0.0.1"/' "${tree}/plugin/.ai-rulez/config.plugins.toml"
+expect "check-versions catches a drifted plugin source version" 1 bash "${tree}/scripts/check-versions.sh" 9.8.7
+expect_in_out "check-versions plugin source drift" "plugin/.ai-rulez/config.plugins.toml [plugin] version: expected 9.8.7, found 0.0.1"
+mv "${tree}/plugin/.ai-rulez/config.plugins.toml.bak" "${tree}/plugin/.ai-rulez/config.plugins.toml"
+cp "${tree}/plugin/.claude-plugin/plugin.json" "${work}/claude-plugin.json"
+jq '.mcpServers.skif.args[1] = "@polylint/skif@0.0.1"' "${work}/claude-plugin.json" >"${tree}/plugin/.claude-plugin/plugin.json"
 expect "check-versions catches a drifted MCP server pin" 1 bash "${tree}/scripts/check-versions.sh" 9.8.7
-expect_in_out "check-versions MCP pin drift" ".claude-plugin/plugin.json MCP server @polylint/skif version: expected 9.8.7, found 0.0.1"
-jq 'del(.mcpServers)' "${work}/claude-plugin.json" >"${tree}/.claude-plugin/plugin.json"
+expect_in_out "check-versions MCP pin drift" "plugin/.claude-plugin/plugin.json MCP server @polylint/skif version: expected 9.8.7, found 0.0.1"
+jq 'del(.mcpServers)' "${work}/claude-plugin.json" >"${tree}/plugin/.claude-plugin/plugin.json"
 expect "check-versions catches a missing MCP server pin" 1 bash "${tree}/scripts/check-versions.sh" 9.8.7
-expect_in_out "check-versions MCP pin missing" ".claude-plugin/plugin.json MCP server @polylint/skif version: expected 9.8.7, found <none>"
-cat "${work}/claude-plugin.json" >"${tree}/.claude-plugin/plugin.json"
+expect_in_out "check-versions MCP pin missing" "plugin/.claude-plugin/plugin.json MCP server @polylint/skif version: expected 9.8.7, found <none>"
+cat "${work}/claude-plugin.json" >"${tree}/plugin/.claude-plugin/plugin.json"
 
 # The documentation pins follow a final release and stay on the previous one through a pre-release.
 integrations="${tree}/website/src/content/docs/guides/integrations.mdx"
@@ -340,14 +366,14 @@ grep -qF 'polylint/skif@v9' "${tree}/README.md" || fail "release-bump: README Ac
 grep -qF 'rev: v9.8.7' "${tree}/README.md" || fail "release-bump: README pre-commit rev"
 grep -qF 'revision = "v9.8.7"' "$integrations" || fail "release-bump: Poly revision"
 grep -qF 'polylint/skif@v9' "${tree}/website/src/content/docs/start/quickstart.mdx" || fail "release-bump: quickstart Action pin"
-grep -qF 'rev: v9.8.7' "${tree}/skills/skif/references/ci.md" || fail "release-bump: the agent skill's pre-commit rev"
+grep -qF 'rev: v9.8.7' "${tree}/plugin/.ai-rulez/skills/skif/references/ci.md" || fail "release-bump: the agent skill's pre-commit rev"
 grep -qF 'skif/releases/download/v9.8.7/skif-aarch64-apple-darwin.tar.gz' "${tree}/website/src/content/docs/guides/bazel.mdx" ||
   fail "release-bump: Bazel archive URL"
 expect "check-doc-pins after the bump" 0 bash "${tree}/scripts/check-doc-pins.sh" 9.8.7
 expect "release-bump to a pre-release" 0 env SKIP_CARGO_UPDATE=1 bash "${tree}/scripts/release-bump.sh" 9.9.0-rc.1
 expect_in_out "release-bump pre-release pins" "9.9.0-rc.1 is a pre-release, left unchanged"
 grep -qF 'rev: v9.8.7' "${tree}/README.md" || fail "release-bump: a pre-release moved the pre-commit rev"
-[[ "$(jq -r '.mcpServers.skif.args[1]' "${tree}/.claude-plugin/plugin.json")" == @polylint/skif@9.9.0-rc.1 ]] ||
+[[ "$(jq -r '.mcpServers.skif.args[1]' "${tree}/plugin/.claude-plugin/plugin.json")" == @polylint/skif@9.9.0-rc.1 ]] ||
   fail "release-bump: a pre-release left the MCP server on the previous release"
 expect "release-bump to a 0.x release" 0 env SKIP_CARGO_UPDATE=1 bash "${tree}/scripts/release-bump.sh" 0.7.1
 grep -qF 'polylint/skif@v0.7' "${tree}/README.md" || fail "release-bump: a 0.x release floats as v0.M"

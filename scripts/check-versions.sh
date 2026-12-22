@@ -53,10 +53,17 @@ fi
 
 check "npm-package/package.json version" "$(jq -r '.version' npm-package/package.json)"
 
-# The agent plugin manifests: Claude Code keeps an installed plugin until its version changes, and the MCP server
-# runs the @polylint/skif release the plugin is published with.
-for manifest in .claude-plugin/plugin.json .codex-plugin/plugin.json; do
+# The agent plugin: its source configuration and every manifest generated from it. Claude Code keeps an installed
+# plugin until its version changes, and the MCP server runs the @polylint/skif release the plugin is published with.
+# The generated manifests are only checked here; `ai-rulez verify --plugin` fails when they differ from the source.
+plugin_config=plugin/.ai-rulez/config.plugins.toml
+check "${plugin_config} [plugin] version" "$(sed -nE '/^\[plugin\]/,/^\[/{s/^version = "([^"]*)".*/\1/p;}' "$plugin_config")"
+check "${plugin_config} MCP server @polylint/skif version" \
+  "$(grep -oE '"@polylint/skif@[^"]*"' "$plugin_config" | tr -d '"' | sed 's/^@polylint\/skif@//' | sort -u | paste -sd, -)"
+for manifest in plugin/.claude-plugin/plugin.json plugin/.codex-plugin/plugin.json; do
   check "${manifest} version" "$(jq -r '.version // empty' "$manifest")"
+done
+for manifest in plugin/.claude-plugin/plugin.json plugin/.mcp.json; do
   check "${manifest} MCP server @polylint/skif version" \
     "$(jq -r '[.mcpServers // {} | .[].args // [] | .[] | select(startswith("@polylint/skif@")) | ltrimstr("@polylint/skif@")] | unique | join(",")' "$manifest")"
 done

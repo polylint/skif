@@ -2,7 +2,7 @@
 # Refresh it with `ai-rulez lock`; `ai-rulez generate --locked` fails when it is stale.
 
 version = 1
-ai_rulez_version = '5.13.4'
+ai_rulez_version = '5.19.0'
 scope = 'all'
 tree = 'sha256:cb1dffdb9bc49c72294e88a25cc7b9387e002257056b7a865810fb6bf3aac609'
 

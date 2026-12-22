@@ -6,16 +6,17 @@
 #   Cargo.toml                              [workspace.package] version and internal dependency pins
 #   crates/*/Cargo.toml                     internal dependency pins
 #   npm-package/package.json                version (the platform packages take it from `napi version`)
-#   .claude-plugin/plugin.json,             the agent plugin version and the @polylint/skif version its MCP server runs
-#   .codex-plugin/plugin.json
+#   plugin/.ai-rulez/config.plugins.toml    the agent plugin version and the @polylint/skif version its MCP server runs;
+#                                           the plugin manifests and plugin/skills are then regenerated with ai-rulez
 #   poly-hooks.toml                         pinned npm channel version
 #   scripts/pre-commit/run-skif.sh          SKIF_VERSION default
 #   action.yml                              BAKED_VERSION, the version the Action installs by default
 #   README.md, CONTRIBUTING.md, website,    the Action, pre-commit and Poly pins of the examples (lib/doc-pins.sh);
-#   skills                                  a pre-release leaves them on the previous release
+#   plugin/.ai-rulez/skills                 a pre-release leaves them on the previous release; skills/ is regenerated
 #   Cargo.lock                              refreshed with `cargo update --workspace`; a failure fails the bump
 #
-# Set SKIP_CARGO_UPDATE=1 to leave Cargo.lock alone (offline bumps).
+# Set SKIP_CARGO_UPDATE=1 to leave Cargo.lock alone (offline bumps). AI_RULEZ names the ai-rulez command that
+# regenerates the plugin (default: npx -y ai-rulez@latest).
 set -euo pipefail
 
 version="${1:?usage: release-bump.sh <version>}"
@@ -57,13 +58,10 @@ jq --arg v "$version" '.version = $v' npm-package/package.json >"$tmp"
 cat "$tmp" >npm-package/package.json
 rm -f "$tmp"
 
-# The top-level `version` line and the `@polylint/skif@` pin of the MCP server, so the manifests keep the layout the
-# formatter gives them.
-for manifest in .claude-plugin/plugin.json .codex-plugin/plugin.json; do
-  echo "${manifest} -> ${version}"
-  rewrite "$manifest" "s/^(  \"version\": \")[^\"]*(\")/\1${version}\2/"
-  rewrite "$manifest" "s#(\"@polylint/skif@)[^\"]*(\")#\1${version}\2#g"
-done
+# The plugin's single source: the `[plugin]` version and the `@polylint/skif@` pin of its MCP server.
+echo "plugin/.ai-rulez/config.plugins.toml -> ${version}"
+rewrite plugin/.ai-rulez/config.plugins.toml "s/^(version = \")[^\"]*(\")/\1${version}\2/"
+rewrite plugin/.ai-rulez/config.plugins.toml "s#(\"@polylint/skif@)[^\"]*(\")#\1${version}\2#g"
 
 echo "poly-hooks.toml, scripts/pre-commit/run-skif.sh -> ${version}"
 rewrite poly-hooks.toml "s#(@polylint/skif@)[0-9][^ \"]*#\1${version}#g"
@@ -91,6 +89,14 @@ if [[ "${SKIP_CARGO_UPDATE:-0}" != "1" ]]; then
   fi
   rm -f "$update_log"
 fi
+
+# The plugin manifests, plugin/skills and the public skills/ export are generated from plugin/.ai-rulez; the bump
+# edits only that source, so they are regenerated rather than rewritten.
+# shellcheck disable=SC2086 # AI_RULEZ is a command line
+${AI_RULEZ:-npx -y ai-rulez@latest} lock --recursive --content-only
+# shellcheck disable=SC2086
+${AI_RULEZ:-npx -y ai-rulez@latest} generate --plugin --no-local --strict-config
+python3 scripts/sync_public_skills.py
 
 bash scripts/check-versions.sh "$version"
 bash scripts/check-doc-pins.sh "$version"

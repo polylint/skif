@@ -1,0 +1,46 @@
+[plugin]
+name = "skif"
+version = "0.9.5"
+display_name = "skif"
+description = "Lint JavaScript and TypeScript monorepo dependencies with skif: workspace, manifest, version and catalog rules, and unused or unlisted dependencies, files and exports, with format-preserving fixes."
+homepage = "https://polylint.github.io/skif/"
+repository = "https://github.com/polylint/skif"
+license = "MIT"
+category = "developer-tools"
+keywords = ["dependencies", "monorepo", "lint", "package-json", "knip", "sherif", "syncpack"]
+brand_color = "#F07A1A"
+icon = "./assets/icon.png"
+logo = "./assets/icon.png"
+include = ["assets/**"]
+runtimes = ["claude", "codex"]
+
+[plugin.author]
+name = "Na'aman Hirschfeld"
+email = "nhirschfeld@gmail.com"
+url = "https://github.com/Goldziher"
+
+[plugin.interface]
+display_name = "skif"
+short_description = "Dependency linter for JavaScript and TypeScript monorepos"
+long_description = "Runs skif to find version mismatches, manifest problems, catalog drift and unused or unlisted dependencies, files and exports in npm, pnpm, yarn and bun workspaces, reads its JSON report, and applies its fixes."
+developer_name = "Na'aman Hirschfeld"
+category = "Developer Tools"
+capabilities = ["Interactive", "Read", "Write"]
+default_prompt = [
+  "Lint this monorepo's dependencies with skif.",
+  "Why does skif report this dependency as unused?",
+  "Migrate this repository from sherif, syncpack and knip to skif.",
+]
+website_url = "https://polylint.github.io/skif/"
+brand_color = "#F07A1A"
+composer_icon = "./assets/icon.png"
+logo = "./assets/icon.png"
+
+[[plugin.mcp]]
+name = "skif"
+command = "npx"
+args = ["-y", "@polylint/skif@0.9.5", "mcp"]
+
+[plugin.codex]
+manifest = "legacy"
+marketplace = true

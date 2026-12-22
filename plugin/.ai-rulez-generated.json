@@ -1,0 +1,50 @@
+{
+  "schema_version": "v1",
+  "source_hash": "blake3:b796bd7e80040126cb7527891efdbd2aeeb3e1384d0bba84c50b221edd04acc3",
+  "outputs": {
+    ".claude-plugin/plugin.json": {
+      "content_hash": "blake3:5a401b7de865a7c2b91c7b07020f22c7a4473eb36a05c09fd781bfa65e587235",
+      "mode": "0644"
+    },
+    ".codex-plugin/plugin.json": {
+      "content_hash": "blake3:8a0b6a1156f05cc95f9ae9a7bb49348292232f11ed8b7ada9414647a82e51ed4",
+      "mode": "0644"
+    },
+    ".mcp.json": {
+      "content_hash": "blake3:e4036cd25a1bc6f75a5ca6b4bb8292c782dc4d630250f5d612778d184217b13a",
+      "mode": "0644"
+    },
+    "assets/icon.png": {
+      "content_hash": "blake3:86e6985aa39c9daaefef328d65429f9d36f249bab6a6acbb1b60b1c888d642e6",
+      "mode": "0644"
+    },
+    "skills/skif/SKILL.md": {
+      "content_hash": "blake3:22992ae9d6c456f648d98acb1efaca34f11eed7e321abe94dc3d14eb9b0d4535",
+      "mode": "0644"
+    },
+    "skills/skif/index.md": {
+      "content_hash": "blake3:facba7832feac5c10aec9c726d99e86a4febf443d53da115a842cfdeb9d50efa",
+      "mode": "0644"
+    },
+    "skills/skif/references/ci.md": {
+      "content_hash": "blake3:4846246d3cc9d4fbdc0addb733b9f3bbb6250bb8b1f276d814c5010f9d158722",
+      "mode": "0644"
+    },
+    "skills/skif/references/commands.md": {
+      "content_hash": "blake3:bd13b06c3a68978f83d53be0f8db7b0ee7ab9316f39ede2b86c37712df7c485c",
+      "mode": "0644"
+    },
+    "skills/skif/references/json-output.md": {
+      "content_hash": "blake3:1cff8c59936402275aef1f44f7f056a705f8577f3b372550ac69c0fdba0a25d5",
+      "mode": "0644"
+    },
+    "skills/skif/references/migrate.md": {
+      "content_hash": "blake3:498e083b745d6e33e380ae28c97e3ad08deaa58362cbcdf22278e4878f2e2bc4",
+      "mode": "0644"
+    },
+    "skills/skif/references/triage.md": {
+      "content_hash": "blake3:e2e718064868e933bb3a94a23422c88c0a9c2508f12fe7d8af182b139ff19509",
+      "mode": "0644"
+    }
+  }
+}

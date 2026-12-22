@@ -17,8 +17,12 @@ jobs:
       - uses: xberg-io/actions/setup-ai-rulez@v1
       - uses: xberg-io/actions/validate-ai-rulez@v1
         with:
-          expected-config-count: "1"
+          expected-config-count: "2"
+          additional-config-directories: plugin/.ai-rulez
+          verify-plugin: "true"
       - name: Verify the lock and generated outputs
         run: |
-          ai-rulez lock --check
+          ai-rulez lock --recursive --check
           ai-rulez generate --no-local --strict-config --check
+      - name: Verify the public skills export
+        run: python3 scripts/sync_public_skills.py --check

@@ -1,3 +1,10 @@
+<!--
+AI-RULEZ :: GENERATED FILE — DO NOT EDIT
+Content-Hash: blake3:e2e718064868e933bb3a94a23422c88c0a9c2508f12fe7d8af182b139ff19509
+Source-Hash: blake3:b796bd7e80040126cb7527891efdbd2aeeb3e1384d0bba84c50b221edd04acc3
+Schema-Version: v1
+-->
+
 # Triaging skif findings
 
 Work from the JSON report (`skif --format json`). Group the diagnostics by `rule`, read the rule's section at

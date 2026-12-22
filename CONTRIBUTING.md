@@ -45,6 +45,14 @@ also runs `scripts/check-*.sh` (version surfaces, oxc versions, workspace-inheri
 file headers, rule ids against the code, plugin lists against the plugin table, the documented support matrix against
 the CI matrices, and the LICENSE and ATTRIBUTIONS files each published crate must ship).
 
+## The agent plugin
+
+The Claude Code and Codex plugin is generated with [ai-rulez](https://github.com/Goldziher/ai-rulez) from
+`plugin/.ai-rulez/`: edit `config.plugins.toml` (metadata, the MCP server) or `skills/skif/` (the agent skill), then run
+`mise run plugin:generate`. The manifests under `plugin/`, `plugin/skills/`, the public `skills/` copy and the two
+marketplace files are generated and never edited by hand; `mise run plugin:verify` (`ai-rulez verify --plugin`) fails
+when they drift from the source, as the `AI-Rulez validation` workflow does.
+
 ## Adding a rule
 
 1. Give the rule a stable kebab-case ID. IDs are the public contract; add it to `rule-ids.txt`.
@@ -118,8 +126,9 @@ publishing; the steps around it are by hand.
      formula and the manifest are rendered from the templates in `scripts/publish/`.
 2. **Bump.** `scripts/release-bump.sh <version>` rewrites every version surface (the workspace version and `=` pins,
    `npm-package/package.json`, `poly-hooks.toml`, the pre-commit launcher, `action.yml` `BAKED_VERSION`, the agent
-   plugin manifests, the documentation and agent skill pins and `Cargo.lock`); `scripts/check-versions.sh` checks
-   them. The JSON snapshots spell the
+   plugin source `plugin/.ai-rulez/config.plugins.toml` (the manifests, `plugin/skills` and `skills/` are then
+   regenerated with ai-rulez), the documentation and agent skill pins and `Cargo.lock`); `scripts/check-versions.sh`
+   checks them. The JSON snapshots spell the
    version `[VERSION]`, so the bump changes none of them.
 3. **Changelog.** Merge the `[Unreleased]` entries into one Added / Changed / Fixed set, with any breaking change
    listed first, and move them under `## [<version>] - <date>`. The CI `Public API (cargo-semver-checks)` job summary

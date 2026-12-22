@@ -1,3 +1,10 @@
+<!--
+AI-RULEZ :: GENERATED FILE — DO NOT EDIT
+Content-Hash: blake3:1cff8c59936402275aef1f44f7f056a705f8577f3b372550ac69c0fdba0a25d5
+Source-Hash: blake3:b796bd7e80040126cb7527891efdbd2aeeb3e1384d0bba84c50b221edd04acc3
+Schema-Version: v1
+-->
+
 # Reading skif's JSON output
 
 With `--format json`, stdout holds exactly one JSON document in every case, failures included. Nothing else is

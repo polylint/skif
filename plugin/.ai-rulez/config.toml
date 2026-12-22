@@ -1,0 +1,21 @@
+version = "5.0"
+name = "skif"
+gitignore = true
+default_layers = ["plugins"]
+agents_md = false
+
+[lock]
+include_outputs = false
+
+# The skill documents how to run the npm package (`npx @polylint/skif`, `pnpm dlx @polylint/skif`, ...). A pinned
+# version there would name an old release between bumps; a project runs the skif version it pins itself.
+[[lint.ignore_rules]]
+rules = ["AR021"]
+paths = ["skills/**", "plugin/**"]
+reason = "documents the unpinned run commands of the @polylint/skif npm package"
+
+# The generated copies of the skill (plugin/skills, and skills/ for the `skills` installer) repeat the source.
+[[lint.ignore_rules]]
+rules = ["AR701", "AR703"]
+paths = ["skills/**", "plugin/skills/**"]
+reason = "generated copies of plugin/.ai-rulez/skills"

@@ -1,3 +1,10 @@
+<!--
+AI-RULEZ :: GENERATED FILE — DO NOT EDIT
+Content-Hash: blake3:bd13b06c3a68978f83d53be0f8db7b0ee7ab9316f39ede2b86c37712df7c485c
+Source-Hash: blake3:b796bd7e80040126cb7527891efdbd2aeeb3e1384d0bba84c50b221edd04acc3
+Schema-Version: v1
+-->
+
 # skif commands and flags
 
 The full reference, with every edge case, is <https://polylint.github.io/skif/reference/cli/>. `skif <command>

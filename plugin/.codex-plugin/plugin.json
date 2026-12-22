@@ -10,21 +10,28 @@
   "homepage": "https://polylint.github.io/skif/",
   "repository": "https://github.com/polylint/skif",
   "license": "MIT",
-  "keywords": ["dependencies", "monorepo", "lint", "package-json", "knip", "sherif", "syncpack"],
+  "keywords": [
+    "dependencies",
+    "monorepo",
+    "lint",
+    "package-json",
+    "knip",
+    "sherif",
+    "syncpack"
+  ],
   "skills": "./skills/",
-  "mcpServers": {
-    "skif": {
-      "command": "npx",
-      "args": ["-y", "@polylint/skif@0.9.5", "mcp"]
-    }
-  },
+  "mcpServers": "./.mcp.json",
   "interface": {
     "displayName": "skif",
     "shortDescription": "Dependency linter for JavaScript and TypeScript monorepos",
     "longDescription": "Runs skif to find version mismatches, manifest problems, catalog drift and unused or unlisted dependencies, files and exports in npm, pnpm, yarn and bun workspaces, reads its JSON report, and applies its fixes.",
     "developerName": "Na'aman Hirschfeld",
     "category": "Developer Tools",
-    "capabilities": ["Interactive", "Read", "Write"],
+    "capabilities": [
+      "Interactive",
+      "Read",
+      "Write"
+    ],
     "defaultPrompt": [
       "Lint this monorepo's dependencies with skif.",
       "Why does skif report this dependency as unused?",
@@ -32,7 +39,7 @@
     ],
     "websiteURL": "https://polylint.github.io/skif/",
     "brandColor": "#F07A1A",
-    "composerIcon": "./.claude-plugin/icon.png",
-    "logo": "./.claude-plugin/icon.png"
+    "composerIcon": "./assets/icon.png",
+    "logo": "./assets/icon.png"
   }
 }

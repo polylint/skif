@@ -8,3 +8,12 @@ type = "github"
 name = "poly"
 source = "polylint/polylint"
 type = "github"
+
+[marketplace]
+name = "skif"
+description = "The skif agent skill for linting JavaScript and TypeScript monorepo dependencies."
+members = ["plugin"]
+
+[marketplace.owner]
+name = "Na'aman Hirschfeld"
+email = "nhirschfeld@gmail.com"

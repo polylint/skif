@@ -1,0 +1,12 @@
+{
+  "mcpServers": {
+    "skif": {
+      "command": "npx",
+      "args": [
+        "-y",
+        "@polylint/skif@0.9.5",
+        "mcp"
+      ]
+    }
+  }
+}

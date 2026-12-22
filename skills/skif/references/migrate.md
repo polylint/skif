@@ -1,3 +1,10 @@
+<!--
+AI-RULEZ :: GENERATED FILE — DO NOT EDIT
+Content-Hash: blake3:498e083b745d6e33e380ae28c97e3ad08deaa58362cbcdf22278e4878f2e2bc4
+Source-Hash: blake3:b796bd7e80040126cb7527891efdbd2aeeb3e1384d0bba84c50b221edd04acc3
+Schema-Version: v1
+-->
+
 # Migrating to skif and adopting it on an existing repository
 
 The full guide, with what is translated from each tool, is <https://polylint.github.io/skif/guides/migrating/>.

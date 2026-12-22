@@ -23,3 +23,4 @@ current: an edit to an accepted record is committed with its reason, and `adrlin
 | 0014 | [Benchmarks and the Comparison Harness](0014-benchmarks-and-the-comparison-harness.md) | accepted |
 | 0015 | [Distribution, Release and Supported Versions](0015-distribution-release-and-supported-versions.md) | accepted |
 | 0016 | [An Explicit Entry Completes a Package with Computed Plugin Entries](0016-an-explicit-entry-completes-a-package-with-computed-plugin-entries.md) | accepted |
+| 0017 | [The Agent Plugin Is Generated with ai-rulez](0017-the-agent-plugin-is-generated-with-ai-rulez.md) | accepted |

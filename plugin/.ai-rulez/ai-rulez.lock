@@ -1,0 +1,13 @@
+# ai-rulez.lock: pins remote includes, installed skills and authored content. Commit this file.
+# Refresh it with `ai-rulez lock`; `ai-rulez generate --locked` fails when it is stale.
+
+version = 1
+ai_rulez_version = '5.19.0'
+scope = 'all'
+tree = 'sha256:cbae4a4a8bad9f2fb17963bd78bb9e4f90e43904c9e16442a728be83a8e2a102'
+
+[[item]]
+kind = 'skill'
+id = 'skif'
+path = 'skills/skif'
+digest = 'sha256:5b8b8684bb3077f76f22f14f69e23a88a96f384537ad15a59f55d05c7ec101b8'

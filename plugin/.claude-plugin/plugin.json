@@ -10,12 +10,23 @@
   "homepage": "https://polylint.github.io/skif/",
   "repository": "https://github.com/polylint/skif",
   "license": "MIT",
-  "icon": "./.claude-plugin/icon.png",
-  "keywords": ["dependencies", "monorepo", "lint", "package-json", "knip", "sherif", "syncpack"],
+  "keywords": [
+    "dependencies",
+    "monorepo",
+    "lint",
+    "package-json",
+    "knip",
+    "sherif",
+    "syncpack"
+  ],
   "mcpServers": {
     "skif": {
       "command": "npx",
-      "args": ["-y", "@polylint/skif@0.9.5", "mcp"]
+      "args": [
+        "-y",
+        "@polylint/skif@0.9.5",
+        "mcp"
+      ]
     }
   }
 }

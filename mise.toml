@@ -192,11 +192,30 @@ run = [
 ]
 
 [tasks."ai:validate"]
-description = "Validate the ai-rulez configuration, lock and generated outputs"
+description = "Validate the ai-rulez configuration, lock, generated outputs and the generated plugin"
 run = [
   "npx -y ai-rulez@latest validate --strict --no-local",
-  "npx -y ai-rulez@latest lock --check",
+  "npx -y ai-rulez@latest -C plugin/.ai-rulez validate --strict --no-local",
+  "npx -y ai-rulez@latest lock --recursive --check",
   "npx -y ai-rulez@latest generate --no-local --strict-config --check",
+  { task = "plugin:verify" },
+]
+
+[tasks."plugin:generate"]
+description = "Generate the agent plugin (Claude Code, Codex), its marketplaces and the public skills from plugin/.ai-rulez"
+run = [
+  "npx -y ai-rulez@latest -C plugin/.ai-rulez lock --content-only",
+  "npx -y ai-rulez@latest generate --plugin --no-local --strict-config",
+  "python3 scripts/sync_public_skills.py",
+  "npx -y ai-rulez@latest lock --content-only",
+]
+
+[tasks."plugin:verify"]
+description = "Verify the generated plugin, its marketplaces, the public skills and the plugin versions"
+run = [
+  "npx -y ai-rulez@latest verify --plugin",
+  "python3 scripts/sync_public_skills.py --check",
+  "scripts/check-versions.sh",
 ]
 
 [tasks."docs:rust"]
