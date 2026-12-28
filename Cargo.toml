@@ -52,7 +52,7 @@ serde = { version = "1.0.230", features = ["derive"] }
 serde-saphyr = "3.1.0"
 serde_json = { version = "1.0.157", features = ["preserve_order"] }
 # `--format toon` (ADR 0012), the crate poly uses; its library is named `serde_toon`.
-serde_toon_format = "0.3"
+serde_toon_format = "0.4"
 simdutf8 = "0.1.5"
 similar = "3.3.0"
 
