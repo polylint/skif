@@ -4,10 +4,10 @@
 version = 1
 ai_rulez_version = '5.21.0'
 scope = 'all'
-tree = 'sha256:cbae4a4a8bad9f2fb17963bd78bb9e4f90e43904c9e16442a728be83a8e2a102'
+tree = 'sha256:df6106e270e2d8128dd9ea3612897293fb435414f7d00f6e1d6b7e6767668d8f'
 
 [[item]]
 kind = 'skill'
 id = 'skif'
 path = 'skills/skif'
-digest = 'sha256:5b8b8684bb3077f76f22f14f69e23a88a96f384537ad15a59f55d05c7ec101b8'
+digest = 'sha256:1206ff3ab092dc3cbd3b34ab170b9b6eea24e47b5ad287722aac171ea216f923'

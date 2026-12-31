@@ -1,17 +1,17 @@
 {
   "schema_version": "v1",
-  "source_hash": "blake3:d5aadb7e0571d97ca581054bf0f35fa6cf526f33581cda6add05a3b1939dde1f",
+  "source_hash": "blake3:9dea9c4081a1afa4f636efd204815960cb9c7f01ea1271a262b1198ad5bdda2b",
   "outputs": {
     ".claude-plugin/plugin.json": {
-      "content_hash": "blake3:8f879056a1fa57f3ed5873975cc97060c36ce84914c183d526e044682880bfe3",
+      "content_hash": "blake3:3e0c2bbd74d7af15b2b7c570e5ce25f3e18b8d548bc0e50106ebfb006ed97a97",
       "mode": "0644"
     },
     ".codex-plugin/plugin.json": {
-      "content_hash": "blake3:8a0b6a1156f05cc95f9ae9a7bb49348292232f11ed8b7ada9414647a82e51ed4",
+      "content_hash": "blake3:b8336db6bc1a0b7284b86c79c58fb30359d92846352834e944d60c671e635670",
       "mode": "0644"
     },
     ".mcp.json": {
-      "content_hash": "blake3:e4036cd25a1bc6f75a5ca6b4bb8292c782dc4d630250f5d612778d184217b13a",
+      "content_hash": "blake3:5b6e4116e971f7a3625398817840b15ec6f22568753228e7bef2d998404dc37f",
       "mode": "0644"
     },
     "assets/icon.png": {
@@ -27,7 +27,7 @@
       "mode": "0644"
     },
     "skills/skif/references/ci.md": {
-      "content_hash": "blake3:4846246d3cc9d4fbdc0addb733b9f3bbb6250bb8b1f276d814c5010f9d158722",
+      "content_hash": "blake3:f1c72e2a5a672c675080b972468b31492132e4d513d2dbf479e24db477bf6f9c",
       "mode": "0644"
     },
     "skills/skif/references/commands.md": {

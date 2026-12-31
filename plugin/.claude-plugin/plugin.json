@@ -2,7 +2,7 @@
   "name": "skif",
   "displayName": "skif",
   "description": "Lint JavaScript and TypeScript monorepo dependencies with skif: workspace, manifest, version and catalog rules, and unused or unlisted dependencies, files and exports, with format-preserving fixes.",
-  "version": "0.9.5",
+  "version": "0.9.6",
   "author": {
     "name": "Na'aman Hirschfeld",
     "email": "nhirschfeld@gmail.com",
@@ -26,7 +26,7 @@
       "command": "npx",
       "args": [
         "-y",
-        "@polylint/skif@0.9.5",
+        "@polylint/skif@0.9.6",
         "mcp"
       ]
     }
