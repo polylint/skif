@@ -1,7 +1,7 @@
 <!--
 AI-RULEZ :: GENERATED FILE — DO NOT EDIT
-Content-Hash: blake3:4846246d3cc9d4fbdc0addb733b9f3bbb6250bb8b1f276d814c5010f9d158722
-Source-Hash: blake3:d5aadb7e0571d97ca581054bf0f35fa6cf526f33581cda6add05a3b1939dde1f
+Content-Hash: blake3:f1c72e2a5a672c675080b972468b31492132e4d513d2dbf479e24db477bf6f9c
+Source-Hash: blake3:9dea9c4081a1afa4f636efd204815960cb9c7f01ea1271a262b1198ad5bdda2b
 Schema-Version: v1
 -->
 
@@ -67,7 +67,7 @@ The first step lints with the baseline applied; the second fails when the baseli
 ```yaml
 repos:
   - repo: https://github.com/polylint/skif
-    rev: v0.9.5 # use the latest release tag
+    rev: v0.9.6 # use the latest release tag
     hooks:
       - id: skif       # skif --no-js
       - id: skif-fix   # skif --fix --no-install --no-prompt --no-js (opt-in, rewrites manifests)
@@ -85,7 +85,7 @@ Poly, in `poly.toml`:
 [[hooks.sources]]
 id = "skif"
 git = "https://github.com/polylint/skif.git"
-revision = "v0.9.5" # use the latest release tag
+revision = "v0.9.6" # use the latest release tag
 hooks = ["skif"]
 ```
 

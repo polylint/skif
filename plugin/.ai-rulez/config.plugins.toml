@@ -1,6 +1,6 @@
 [plugin]
 name = "skif"
-version = "0.9.5"
+version = "0.9.6"
 display_name = "skif"
 description = "Lint JavaScript and TypeScript monorepo dependencies with skif: workspace, manifest, version and catalog rules, and unused or unlisted dependencies, files and exports, with format-preserving fixes."
 homepage = "https://polylint.github.io/skif/"
@@ -39,7 +39,7 @@ logo = "./assets/icon.png"
 [[plugin.mcp]]
 name = "skif"
 command = "npx"
-args = ["-y", "@polylint/skif@0.9.5", "mcp"]
+args = ["-y", "@polylint/skif@0.9.6", "mcp"]
 
 [plugin.codex]
 manifest = "legacy"

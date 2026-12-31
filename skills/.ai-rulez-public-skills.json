@@ -2,12 +2,12 @@
   "source": "plugin/skills",
   "skill_count": 1,
   "files": {
-    "skif/SKILL.md": "76ff88f775c9dcc4f73e022c9ca8772f09121826d3f814c4dbda76108166d1cb",
-    "skif/index.md": "cec97813e85a8db881d951a198215b8ae794d5daca273cd7ddcb7f4a8974103d",
-    "skif/references/ci.md": "426a6305f96a9237b9731f878f4dd09903fdd69690b3101be16a0e0642445d99",
-    "skif/references/commands.md": "caaa2903ecab21610b92372abd45d2014bd384fdb1ddc4966d81f5b0f6229ab7",
-    "skif/references/json-output.md": "ae35e058aa7a717e471349ff3ab7f1660dca6f029e9d86a0789d866b09c0aa4d",
-    "skif/references/migrate.md": "ca719656ef55ae5c4663507ff49a96fbb890f135ed5fef09272adfeb440d2909",
-    "skif/references/triage.md": "f005656000a506b42ecfebdee12998f84b2545cbbf26d25f904d2f49851890e6"
+    "skif/SKILL.md": "7ae3d46d5a3e1db05cdc4ee6061fbb337e424f02da632dac7ddfef0ed41055c0",
+    "skif/index.md": "e3d567da73c9a5f730b87c01570d5e10d5143d1bc5407a95d0bc49c10024fc79",
+    "skif/references/ci.md": "11ce61651053e443a83dd0723fb911f1cd6009c16b70493785a528176638f26c",
+    "skif/references/commands.md": "a3d423ad025c62309e1b387635886674aff03e182c2d3f7f1d6624421044320b",
+    "skif/references/json-output.md": "f6e49fbf3df1feaa3d3386e565d210876e06ac46112048aa501bb294b0d2c941",
+    "skif/references/migrate.md": "0e283d24c1c93fbda227f674d9e939933f2beec5902bc2374776463fa3c91e1d",
+    "skif/references/triage.md": "597a580c4235d3be30a525c16d44c3d077c0a2d77110da86b416924ac6726593"
   }
 }
