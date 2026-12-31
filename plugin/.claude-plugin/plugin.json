@@ -1,5 +1,6 @@
 {
   "name": "skif",
+  "displayName": "skif",
   "description": "Lint JavaScript and TypeScript monorepo dependencies with skif: workspace, manifest, version and catalog rules, and unused or unlisted dependencies, files and exports, with format-preserving fixes.",
   "version": "0.9.5",
   "author": {
@@ -19,6 +20,7 @@
     "sherif",
     "syncpack"
   ],
+  "icon": "./assets/icon.png",
   "mcpServers": {
     "skif": {
       "command": "npx",
