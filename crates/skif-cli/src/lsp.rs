@@ -47,6 +47,12 @@ const DEBOUNCE: Duration = Duration::from_millis(250);
 
 /// Serves stdin and stdout until `exit`; returns 0 when `shutdown` came first, 1 otherwise, as the protocol asks.
 /// On a malformed frame or an I/O error it reports the reason on stderr and returns 1: the server exits.
+// Clippy before 1.101 does not know the lint, and the MSRV is 1.100.
+#[allow(unknown_lints)]
+#[allow(
+    clippy::bufreader_stdin,
+    reason = "`serve` reads on its own thread, and `StdinLock` is not `Send`"
+)]
 pub fn run() -> u8 {
     match serve(io::BufReader::new(io::stdin()), io::stdout().lock()) {
         Ok(code) => code,

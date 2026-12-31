@@ -1,9 +1,9 @@
 {
   "schema_version": "v1",
-  "source_hash": "blake3:b796bd7e80040126cb7527891efdbd2aeeb3e1384d0bba84c50b221edd04acc3",
+  "source_hash": "blake3:d5aadb7e0571d97ca581054bf0f35fa6cf526f33581cda6add05a3b1939dde1f",
   "outputs": {
     ".claude-plugin/plugin.json": {
-      "content_hash": "blake3:5a401b7de865a7c2b91c7b07020f22c7a4473eb36a05c09fd781bfa65e587235",
+      "content_hash": "blake3:8f879056a1fa57f3ed5873975cc97060c36ce84914c183d526e044682880bfe3",
       "mode": "0644"
     },
     ".codex-plugin/plugin.json": {

@@ -19,10 +19,13 @@ jobs:
         with:
           expected-config-count: "2"
           additional-config-directories: plugin/.ai-rulez
-          verify-plugin: "true"
       - name: Verify the lock and generated outputs
         run: |
           ai-rulez lock --recursive --check
           ai-rulez generate --no-local --strict-config --check
-      - name: Verify the public skills export
-        run: python3 scripts/sync_public_skills.py --check
+      # ~keep validate-ai-rulez's verify-plugin needs a Python version script; scripts/check-versions.sh does that here.
+      - name: Verify the plugin, its versions and the public skills export
+        run: |
+          ai-rulez verify --plugin
+          scripts/check-versions.sh
+          python3 scripts/sync_public_skills.py --check
