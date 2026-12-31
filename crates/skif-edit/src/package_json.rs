@@ -450,7 +450,7 @@ fn node<'s>(text: &'s str, value: &ast::Value<'s>) -> Node<'s> {
             let spans: Vec<(usize, usize)> = object
                 .properties
                 .iter()
-                .map(|prop| (prop.range.start, prop.range.end))
+                .map(|prop| (prop.range().start, prop.range().end))
                 .collect();
             let members = object
                 .properties
@@ -460,7 +460,7 @@ fn node<'s>(text: &'s str, value: &ast::Value<'s>) -> Node<'s> {
                     Member {
                         key: prop_name(&prop.name),
                         key_text: &text[key_range.start..key_range.end],
-                        head: &text[prop.range.start..prop.value.range().start],
+                        head: &text[prop.range().start..prop.value.range().start],
                         value: node(text, &prop.value),
                     }
                 })

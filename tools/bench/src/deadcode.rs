@@ -717,14 +717,14 @@ impl CategoryScore {
     #[must_use]
     #[allow(clippy::cast_precision_loss, reason = "counts are far below 2^52")]
     pub fn precision(&self) -> Option<f64> {
-        (self.reported > 0).then(|| self.true_positives as f64 / self.reported as f64)
+        (self.reported > 0).then_some(self.true_positives as f64 / self.reported as f64)
     }
 
     /// `None` when nothing was expected.
     #[must_use]
     #[allow(clippy::cast_precision_loss, reason = "counts are far below 2^52")]
     pub fn recall(&self) -> Option<f64> {
-        (self.expected > 0).then(|| self.true_positives as f64 / self.expected as f64)
+        (self.expected > 0).then_some(self.true_positives as f64 / self.expected as f64)
     }
 }
 

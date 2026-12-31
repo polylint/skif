@@ -82,8 +82,8 @@ fn object_container<'a, 'b>(object: &'b Object<'a>) -> Container<'a, 'b> {
             .properties
             .iter()
             .map(|prop| Member {
-                start: prop.range.start,
-                end: prop.range.end,
+                start: prop.range().start,
+                end: prop.range().end,
                 key: Some(prop_key(prop)),
                 name: (prop.name.start(), prop.name.end()),
                 value: &prop.value,

@@ -7,6 +7,14 @@ All notable changes to this project are documented here. The format follows
 <!-- Keep a Changelog repeats Added/Changed/Fixed headings per version. -->
 <!-- markdownlint-disable MD024 -->
 
+## [Unreleased]
+
+### Changed
+
+- Upgraded Rust dependencies, including the oxc parser crates (0.163 to 0.165), `oxc_resolver`, `jsonc-parser` 0.35,
+  `serde_toon_format` 0.4, `serde-saphyr`, `yamlpath`, `yamlpatch`, `napi` and `ureq`, and the website packages
+  (`astro` 7.5.5 and `starlight-links-validator` 0.28).
+
 ## [0.9.5] - 2026-12-21
 
 ### Changed

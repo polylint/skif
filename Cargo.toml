@@ -26,21 +26,21 @@ ignore = "0.4.35"
 indexmap = { version = "2.15.0", features = ["serde"] }
 inquire = "0.9.5"
 insta = "1.49.0"
-jsonc-parser = "0.34.2"
+jsonc-parser = "0.35.0"
 memchr = "2.8.4"
 napi = { version = "3", default-features = false, features = ["napi4"] }
 napi-build = "2"
 napi-derive = "3"
 nodejs-semver = "8.0.1"
 # oxc releases break weekly; the oxc crates move in lockstep with poly (ADR 0007).
-oxc_allocator = "0.164.0"
-oxc_ast = "0.163.0"
-oxc_ast_visit = "0.163.0"
-oxc_parser = "0.163.0"
-oxc_resolver = "11.25.0"
-oxc_semantic = "0.163.0"
-oxc_span = "0.163.0"
-oxc_str = "0.164.0"
+oxc_allocator = "0.165.1"
+oxc_ast = "0.165.1"
+oxc_ast_visit = "0.165.1"
+oxc_parser = "0.165.1"
+oxc_resolver = "11.25.1"
+oxc_semantic = "0.165.1"
+oxc_span = "0.165.1"
+oxc_str = "0.165.1"
 proptest = "1.12.0"
 rayon = "1.12.0"
 regex = "1.13.2"
@@ -49,10 +49,10 @@ rustls = { version = "0.23.49", default-features = false, features = ["ring", "s
 rustls-native-certs = "0.8.5"
 schemars = { version = "1.2.3", features = ["indexmap2"] }
 serde = { version = "1.0.230", features = ["derive"] }
-serde-saphyr = "3.1.0"
-serde_json = { version = "1.0.157", features = ["preserve_order"] }
+serde-saphyr = "3.2.0"
+serde_json = { version = "1.0.158", features = ["preserve_order"] }
 # `--format toon` (ADR 0012), the crate poly uses; its library is named `serde_toon`.
-serde_toon_format = "0.3"
+serde_toon_format = "0.4"
 simdutf8 = "0.1.5"
 similar = "3.3.0"
 
@@ -74,16 +74,16 @@ skif-specifier = { path = "crates/skif-specifier", version = "=0.9.5" }
 skif-workspace = { path = "crates/skif-workspace", version = "=0.9.5" }
 strsim = "0.11.1"
 tempfile = "3.27.0"
-thiserror = "2.0.21"
+thiserror = "2.0.28"
 toml = { version = "1.2.3", features = ["preserve_order"] }
 toml_edit = "0.25.22"
 unicode-width = "0.2.3"
 # `skif update` only (ADR 0006): blocking HTTP with rustls on ring and gzip; roots from the OS store.
-ureq = { version = "3.6.0", default-features = false, features = ["rustls-no-provider", "gzip"] }
+ureq = { version = "3.6.1", default-features = false, features = ["rustls-no-provider", "gzip"] }
 which = "8.0.7"
 yaml_serde = "0.10"
-yamlpatch = "1.33"
-yamlpath = "1.33"
+yamlpatch = "1.34"
+yamlpath = "1.34"
 
 [workspace.lints.rust]
 unsafe_code = "forbid"
